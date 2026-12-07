@@ -1,988 +1,2543 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="tbank">
+<html lang="ru" data-mode="dark" data-accent="piggy">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0e1015">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d0f17">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Банк Пяточков — Всемирный и Межгалактический</title>
+<title>Банк Пяточков — Piggy Edition</title>
 <style>
+/* ==================== THEME VARIABLES ==================== */
 :root{
-  --bg:#0e1015;--surf:#171a22;--surf2:#222633;--surf3:#2b3040;
-  --text:#f4f6fa;--muted:#8f98ab;--acc:#ffdd2d;--acc-t:#111318;
-  --ok:#2ecc71;--err:#ff4d4f;--warn:#f59e0b;--border:rgba(255,255,255,.07);
-  --r:20px;
+  --bg:#0c0e16;
+  --bg-grad:radial-gradient(circle at 15% 0%,rgba(255,94,156,.14),transparent 45%),radial-gradient(circle at 90% 15%,rgba(124,92,255,.12),transparent 42%);
+  --surf:#151825;
+  --surf2:#1e2234;
+  --surf3:#292f46;
+  --glass:rgba(21,24,37,.78);
+  --text:#f5f7ff;
+  --muted:#8e97b2;
+  --acc:#ff5e9c;
+  --acc2:#ff8ec0;
+  --acc-glow:rgba(255,94,156,.38);
+  --acc-t:#ffffff;
+  --ok:#22c55e;
+  --err:#ff4757;
+  --warn:#f59e0b;
+  --info:#38bdf8;
+  --border:rgba(255,255,255,.08);
+  --shadow:0 12px 32px rgba(0,0,0,.38);
+  --r:22px;
 }
-[data-theme="sber"]{--bg:#06140d;--surf:#0e2419;--surf2:#163626;--surf3:#1e4733;--acc:#21a038;--acc-t:#fff;}
-[data-theme="alfa"]{--bg:#14080a;--surf:#241013;--surf2:#33171b;--surf3:#451f25;--acc:#ef3124;--acc-t:#fff;}
-[data-theme="cosmos"]{--bg:#07061a;--surf:#121033;--surf2:#1c194d;--surf3:#272368;--acc:#8b5cf6;--acc-t:#fff;}
+[data-mode="light"]{
+  --bg:#f2f4fa;
+  --bg-grad:radial-gradient(circle at 15% 0%,rgba(255,94,156,.12),transparent 45%),radial-gradient(circle at 90% 10%,rgba(99,102,241,.10),transparent 45%);
+  --surf:#ffffff;
+  --surf2:#eef1f8;
+  --surf3:#e1e6f2;
+  --glass:rgba(255,255,255,.84);
+  --text:#131726;
+  --muted:#67728e;
+  --border:rgba(19,23,38,.08);
+  --shadow:0 10px 28px rgba(19,23,38,.08);
+}
+[data-accent="gold"]{--acc:#ffca28;--acc2:#ffe082;--acc-glow:rgba(255,202,40,.35);--acc-t:#14161f;}
+[data-accent="emerald"]{--acc:#10b981;--acc2:#34d399;--acc-glow:rgba(16,185,129,.35);--acc-t:#ffffff;}
+[data-accent="crimson"]{--acc:#ef4444;--acc2:#f87171;--acc-glow:rgba(239,68,68,.35);--acc-t:#ffffff;}
+[data-accent="cosmos"]{--acc:#8b5cf6;--acc2:#a78bfa;--acc-glow:rgba(139,92,246,.38);--acc-t:#ffffff;}
+[data-accent="piggy"]{--acc:#ff5e9c;--acc2:#ff85b3;--acc-glow:rgba(255,94,156,.38);--acc-t:#ffffff;}
+
+/* ==================== BASE RESET ==================== */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-input,textarea{user-select:text}
-html,body{margin:0;padding:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#040508;color:var(--text)}
-body{display:flex;justify-content:center;align-items:center;overflow:hidden}
-#phone{
-  width:100%;max-width:430px;height:100dvh;max-height:920px;
-  background:var(--bg);display:flex;flex-direction:column;position:relative;
-  overflow:hidden;box-shadow:0 20px 70px rgba(0,0,0,.85);transition:background .25s;
+input,textarea,select{user-select:text;font-family:inherit}
+html,body{
+  margin:0;padding:0;min-height:100dvh;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Inter,sans-serif;
+  background:var(--bg);color:var(--text);
+  transition:background .3s ease,color .3s ease;
+  overflow-x:hidden;
 }
-@media(min-width:500px){
-  #phone{border-radius:36px;border:8px solid #1e222d;height:94dvh}
-  #phone.full{max-width:100%;height:100dvh;max-height:none;border:none;border-radius:0}
-}
-.statusbar{
-  display:flex;justify-content:space-between;align-items:center;padding:8px 18px 4px;
-  font-size:12px;font-weight:700;color:var(--muted);background:var(--bg);flex-shrink:0;
+body{background-image:var(--bg-grad);background-attachment:fixed}
+button{font-family:inherit;touch-action:manipulation;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--surf3);border-radius:99px}
+
+/* ==================== LAYOUT SHELL ==================== */
+#app{
+  max-width:520px;margin:0 auto;min-height:100dvh;
+  display:flex;flex-direction:column;position:relative;
 }
 .topbar{
-  display:flex;justify-content:space-between;align-items:center;padding:8px 16px 12px;
-  background:var(--bg);border-bottom:1px solid var(--border);flex-shrink:0;gap:8px;
+  position:sticky;top:0;z-index:30;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;
+  background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--border);
 }
-.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px}
-.avatar-badge{width:34px;height:34px;border-radius:50%;background:var(--surf2);display:grid;place-items:center;font-size:18px;border:1px solid var(--border)}
-.pill{background:var(--surf2);color:var(--text);border:1px solid var(--border);padding:7px 12px;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
-.pill.acc{background:var(--acc);color:var(--acc-t);border-color:transparent}
-.scroll{flex:1;overflow-y:auto;padding:12px 14px 86px;scroll-behavior:smooth}
-.scroll::-webkit-scrollbar{width:0;height:0}
-.box{background:var(--surf);border:1px solid var(--border);border-radius:var(--r);padding:15px;margin-bottom:12px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.m{color:var(--muted);font-size:12.5px}
-h3{margin:0 0 10px;font-size:15.5px;font-weight:800}
-.bal{font-size:32px;font-weight:900;letter-spacing:-.8px;margin:6px 0}
-.btn{
-  width:100%;padding:12px 14px;border:none;border-radius:14px;font-weight:800;font-size:14px;
-  cursor:pointer;background:var(--acc);color:var(--acc-t);transition:transform .1s,opacity .15s;
+.brand-btn{
+  display:flex;align-items:center;gap:11px;background:none;border:none;padding:0;color:var(--text);text-align:left;
 }
-.btn:active{transform:scale(.97)}
-.btn.sec{background:var(--surf2);color:var(--text)}
-.btn.err{background:var(--err);color:#fff}
-.btn.sm{width:auto;padding:8px 12px;font-size:12px;border-radius:11px}
-input,select{
-  width:100%;padding:12px;border-radius:13px;border:1px solid var(--border);
-  background:var(--surf2);color:var(--text);font-size:14px;margin-bottom:9px;outline:none;
+.top-actions{display:flex;align-items:center;gap:8px}
+.icon-btn{
+  position:relative;width:40px;height:40px;border-radius:14px;
+  background:var(--surf2);border:1px solid var(--border);color:var(--text);
+  display:grid;place-items:center;font-size:18px;
+  transition:transform .16s cubic-bezier(.34,1.56,.64,1),background .2s,border-color .2s;
 }
-input:focus,select:focus{border-color:var(--acc)}
+.icon-btn:hover{border-color:var(--acc)}
+.icon-btn:active{transform:scale(.9)}
+.badge{
+  position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;
+  border-radius:99px;background:var(--err);color:#fff;font-size:10px;font-weight:900;
+  display:grid;place-items:center;box-shadow:0 2px 8px rgba(255,71,87,.5);
+  animation:popIn .25s cubic-bezier(.34,1.56,.64,1);
+}
+.online-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;
+  background:rgba(34,197,94,.13);border:1px solid rgba(34,197,94,.3);
+  color:var(--ok);font-size:12px;font-weight:800;white-space:nowrap;
+  transition:transform .15s;
+}
+.online-pill:active{transform:scale(.95)}
+.pulse-dot{
+  width:8px;height:8px;border-radius:50%;background:var(--ok);
+  box-shadow:0 0 0 0 rgba(34,197,94,.7);
+  animation:pulseGreen 1.8s infinite;flex-shrink:0;
+}
+.pulse-dot.off{background:var(--muted);box-shadow:none;animation:none}
 
-/* Stories */
-.stories{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
-.stories::-webkit-scrollbar{display:none}
-.story{
-  min-width:78px;height:92px;border-radius:16px;padding:8px;flex-shrink:0;
-  display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;
-  border:2px solid var(--acc);font-size:11px;font-weight:700;color:#fff;
-  background:linear-gradient(145deg,#272b3b,#12151f);
+.main-view{
+  flex:1;padding:14px 14px calc(92px + env(safe-area-inset-bottom,0px));
 }
-.story span{font-size:22px}
+.tab-anim{animation:fadeSlideUp .28s cubic-bezier(.22,1,.36,1)}
 
-/* 3D Cards */
-.cards-row{display:flex;gap:12px;overflow-x:auto;padding:4px 0 10px;scroll-snap-type:x mandatory}
-.cards-row::-webkit-scrollbar{display:none}
-.card-wrap{min-width:278px;height:166px;perspective:900px;scroll-snap-align:start;flex-shrink:0;cursor:pointer}
-.card-inner{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
-.card-wrap.flipped .card-inner{transform:rotateY(180deg)}
-.card-face{
-  position:absolute;inset:0;border-radius:20px;padding:16px;backface-visibility:hidden;
-  display:flex;flex-direction:column;justify-content:space-between;color:#fff;
-  box-shadow:0 10px 26px rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.16);
-}
-.card-back{transform:rotateY(180deg);background:#151822!important}
-.c-tbank{background:linear-gradient(135deg,#181a21 0%,#303442 58%,#b89515 100%)}
-.c-sber{background:linear-gradient(135deg,#094a20 0%,#21a038 55%,#14b8a6 100%)}
-.c-alfa{background:linear-gradient(135deg,#6b0f0b 0%,#ef3124 60%,#ff6b4a 100%)}
-.c-cosmos{background:linear-gradient(135deg,#1e1145 0%,#6d28d9 55%,#06b6d4 100%)}
-.frozen-card{filter:grayscale(1) opacity(.65)}
-.chip{width:34px;height:24px;border-radius:5px;background:linear-gradient(135deg,#f6d365,#c79221)}
-
-/* Transactions & Lists */
-.item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);gap:10px}
-.item:last-child{border-bottom:none}
-.pos{color:var(--ok);font-weight:800}
-.neg{font-weight:800}
-.tag{display:inline-block;padding:2px 7px;border-radius:7px;font-size:11px;font-weight:700;background:var(--surf2);color:var(--muted)}
-.bar-wrap{height:10px;border-radius:99px;background:var(--surf2);overflow:hidden;display:flex;margin:8px 0}
-
-/* Bottom Nav (Material 3) */
+/* ==================== BOTTOM NAV ==================== */
 .bnav{
-  position:absolute;bottom:0;left:0;right:0;height:72px;background:var(--surf);
-  border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);
-  padding:6px 4px 10px;z-index:25;
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:520px;z-index:35;
+  display:grid;grid-template-columns:repeat(5,1fr);
+  padding:8px 8px calc(10px + env(safe-area-inset-bottom,0px));
+  background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
 }
 .nbtn{
   background:none;border:none;color:var(--muted);font-size:10.5px;font-weight:700;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;
+  transition:color .2s,transform .15s;
 }
-.nbtn .ni{font-size:19px;padding:3px 14px;border-radius:99px;transition:background .2s}
-.nbtn.on{color:var(--text)}
-.nbtn.on .ni{background:var(--acc);color:var(--acc-t)}
+.nbtn:active{transform:scale(.92)}
+.nbtn .ni{
+  font-size:20px;width:44px;height:30px;border-radius:14px;
+  display:grid;place-items:center;
+  transition:background .25s,transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s;
+}
+.nbtn.on{color:var(--acc)}
+.nbtn.on .ni{
+  background:var(--acc);color:var(--acc-t);
+  transform:translateY(-2px);box-shadow:0 6px 16px var(--acc-glow);
+}
 
-/* Chat */
-.chat-list{max-height:290px;min-height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px 2px;margin:10px 0}
-.msg{max-width:82%;padding:10px 13px;border-radius:16px;font-size:13.5px;line-height:1.35;word-break:break-word}
-.msg.me{align-self:flex-end;background:var(--acc);color:var(--acc-t);border-bottom-right-radius:4px}
-.msg.th{align-self:flex-start;background:var(--surf2);color:var(--text);border-bottom-left-radius:4px}
-.msg-amt{font-weight:900;font-size:14px;margin-bottom:3px;display:flex;align-items:center;gap:4px}
+/* ==================== COMMON UI ==================== */
+.card{
+  background:var(--surf);border:1px solid var(--border);border-radius:var(--r);
+  padding:16px;margin-bottom:13px;box-shadow:var(--shadow);
+  transition:transform .2s,border-color .2s,background .3s;
+}
+.card.hero{
+  background:linear-gradient(145deg,var(--surf) 0%,var(--surf2) 100%);
+  position:relative;overflow:hidden;
+}
+.card.hero::after{
+  content:"";position:absolute;top:-50px;right:-50px;width:160px;height:160px;
+  border-radius:50%;background:radial-gradient(circle,var(--acc-glow),transparent 70%);
+  pointer-events:none;
+}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.row-start{display:flex;align-items:center;gap:10px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.m{color:var(--muted);font-size:12.5px;line-height:1.4}
+h2{margin:0 0 8px;font-size:20px;font-weight:900;letter-spacing:-.3px}
+h3{margin:0 0 11px;font-size:15.5px;font-weight:800;display:flex;align-items:center;gap:7px}
+.bal-big{
+  font-size:36px;font-weight:950;letter-spacing:-1px;margin:6px 0 2px;
+  background:linear-gradient(90deg,var(--text),var(--acc2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+[data-mode="light"] .bal-big{background:none;-webkit-text-fill-color:var(--text)}
+.usd-sub{font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:10px}
+.pill{
+  background:var(--surf2);color:var(--text);border:1px solid var(--border);
+  padding:7px 12px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap;
+  transition:transform .14s,background .2s,border-color .2s;
+}
+.pill:active{transform:scale(.94)}
+.pill.acc{background:var(--acc);color:var(--acc-t);border-color:transparent;box-shadow:0 4px 12px var(--acc-glow)}
+.btn{
+  width:100%;padding:13px 16px;border:none;border-radius:15px;font-weight:800;font-size:14px;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--acc-t);
+  box-shadow:0 6px 18px var(--acc-glow);
+  transition:transform .14s cubic-bezier(.34,1.56,.64,1),filter .15s,opacity .15s;
+}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.48;pointer-events:none;box-shadow:none}
+.btn.sec{background:var(--surf2);color:var(--text);box-shadow:none;border:1px solid var(--border)}
+.btn.err{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;box-shadow:0 6px 16px rgba(239,68,68,.3)}
+.btn.ok{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;box-shadow:0 6px 16px rgba(34,197,94,.3)}
+.btn.sm{width:auto;padding:8px 13px;font-size:12.5px;border-radius:12px;box-shadow:none}
 
-/* Auth & PIN */
-.screen{position:absolute;inset:0;background:var(--bg);z-index:40;display:none;flex-direction:column;justify-content:center;padding:24px 18px;overflow-y:auto}
-.screen.show{display:flex}
+input,select{
+  width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid var(--border);
+  background:var(--surf2);color:var(--text);font-size:14px;margin-bottom:10px;outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-glow)}
+
+.seg{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;
+  background:var(--surf2);border-radius:15px;margin-bottom:12px;border:1px solid var(--border);
+}
+.seg.s3{grid-template-columns:repeat(3,1fr)}
+.seg.s4{grid-template-columns:repeat(4,1fr)}
+.seg button{
+  padding:9px 8px;border:none;border-radius:11px;background:transparent;
+  color:var(--muted);font-size:12.5px;font-weight:800;transition:all .2s;
+}
+.seg button.on{background:var(--acc);color:var(--acc-t);box-shadow:0 4px 12px var(--acc-glow)}
+
+.item{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:11px 0;border-bottom:1px solid var(--border);
+}
+.item:last-child{border-bottom:none;padding-bottom:2px}
+.tag{
+  display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:8px;
+  font-size:11px;font-weight:800;background:var(--surf2);color:var(--muted);
+}
+.pos{color:var(--ok);font-weight:800}
+.neg{color:var(--err);font-weight:800}
+
+/* ==================== ANIMATED AVATAR FRAMES ==================== */
+.av-box{
+  position:relative;width:44px;height:44px;border-radius:50%;
+  display:grid;place-items:center;flex-shrink:0;
+}
+.av-box.sm{width:38px;height:38px}
+.av-box.lg{width:68px;height:68px}
+.av-box.xl{width:84px;height:84px}
+.av-core{
+  width:100%;height:100%;border-radius:50%;background:var(--surf2);
+  display:grid;place-items:center;font-size:22px;position:relative;z-index:2;
+  border:2px solid var(--border);
+}
+.av-box.sm .av-core{font-size:19px}
+.av-box.lg .av-core{font-size:34px}
+.av-box.xl .av-core{font-size:42px}
+.av-ring{
+  position:absolute;inset:-4px;border-radius:50%;z-index:1;pointer-events:none;
+}
+.av-status{
+  position:absolute;bottom:-1px;right:-1px;width:13px;height:13px;border-radius:50%;
+  border:2.5px solid var(--surf);z-index:4;background:var(--muted);
+}
+.av-status.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+
+/* Frame 0: none */
+.fr-none .av-ring{display:none}
+/* Frame 1: Neon Pulse */
+.fr-neon .av-ring{
+  background:conic-gradient(from 0deg,#00f2fe,#4facfe,#f093fb,#00f2fe);
+  animation:spinSlow 2.6s linear infinite;
+  box-shadow:0 0 14px rgba(0,242,254,.7);
+}
+.fr-neon .av-core{border-color:transparent;transform:scale(.9)}
+/* Frame 2: Rainbow Vortex */
+.fr-rainbow .av-ring{
+  background:conic-gradient(#ff0055,#ffbe0b,#00f5d4,#3a86ff,#8338ec,#ff0055);
+  animation:spinSlow 2s linear infinite;
+  box-shadow:0 0 16px rgba(255,0,128,.55);
+}
+.fr-rainbow .av-core{border-color:transparent;transform:scale(.89)}
+/* Frame 3: Golden Halo */
+.fr-gold .av-ring{
+  background:conic-gradient(#ffd700,#fff3b0,#d97706,#ffd700,#b45309,#ffd700);
+  animation:spinSlow 3.4s linear infinite,glowGold 2s ease-in-out infinite alternate;
+}
+.fr-gold .av-core{border-color:transparent;transform:scale(.89)}
+/* Frame 4: Cyber Hacker */
+.fr-hacker .av-ring{
+  border:3px dashed #00ff66;
+  box-shadow:0 0 14px rgba(0,255,102,.75),inset 0 0 10px rgba(0,255,102,.4);
+  animation:spinSlow 4s linear infinite,flicker 2.2s infinite;
+}
+.fr-hacker .av-core{border-color:#00ff66;background:#041a0d}
+/* Frame 5: Fire Aura */
+.fr-fire .av-ring{
+  background:conic-gradient(#ff0000,#ff7b00,#ffea00,#ff3c00,#ff0000);
+  animation:spinSlow 1.6s linear infinite,firePulse 1.1s ease-in-out infinite alternate;
+}
+.fr-fire .av-core{border-color:transparent;transform:scale(.88)}
+/* Frame 6: Crystal Ice */
+.fr-ice .av-ring{
+  background:conic-gradient(#e0f7ff,#38bdf8,#0284c7,#bae6fd,#e0f7ff);
+  animation:spinSlow 4s linear infinite,iceGlow 2s ease-in-out infinite alternate;
+}
+.fr-ice .av-core{border-color:transparent;transform:scale(.89)}
+/* Frame 7: Galactic God */
+.fr-galaxy .av-ring{
+  inset:-5px;
+  background:conic-gradient(#ff00cc,#3333ff,#00ffcc,#ffcc00,#ff00cc);
+  animation:spinSlow 1.8s linear infinite,galaxyPulse 1.6s ease-in-out infinite alternate;
+}
+.fr-galaxy .av-core{
+  border-color:transparent;transform:scale(.87);
+  box-shadow:inset 0 0 14px rgba(139,92,246,.8);
+}
+
+/* ==================== 3D BANK CARD ==================== */
+.bank-card-wrap{perspective:1100px;cursor:pointer;margin:8px 0 10px}
+.bank-card-inner{
+  position:relative;width:100%;height:196px;
+  transition:transform .65s cubic-bezier(.22,1,.36,1);
+  transform-style:preserve-3d;
+}
+.bank-card-wrap.flipped .bank-card-inner{transform:rotateY(180deg)}
+.bank-face{
+  position:absolute;inset:0;border-radius:22px;padding:20px;backface-visibility:hidden;
+  display:flex;flex-direction:column;justify-content:space-between;color:#fff;
+  box-shadow:0 16px 36px rgba(0,0,0,.42);overflow:hidden;
+  border:1px solid rgba(255,255,255,.18);
+}
+.bank-face::before{
+  content:"";position:absolute;inset:-60%;
+  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.18) 50%,transparent 65%);
+  transform:translateX(-100%);animation:shimmer 4.5s infinite;pointer-events:none;
+}
+.bank-back{transform:rotateY(180deg);background:#121520!important}
+.skin-std{background:linear-gradient(135deg,#1f2336 0%,#39274c 55%,#ff5e9c 100%)}
+.skin-neon{background:linear-gradient(135deg,#090d24 0%,#1d1b63 45%,#00f2fe 100%);box-shadow:0 14px 36px rgba(0,242,254,.28)}
+.skin-gold{background:linear-gradient(135deg,#422c03 0%,#d4af37 48%,#fff3b0 72%,#9a6b07 100%);color:#1b1404;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.skin-hacker{background:linear-gradient(135deg,#021208 0%,#063b19 60%,#00ff66 100%);font-family:"Courier New",monospace}
+.skin-cosmos{background:linear-gradient(135deg,#12082e 0%,#5b21b6 50%,#ec4899 100%)}
+.skin-plasma{background:linear-gradient(135deg,#3b0764 0%,#db2777 50%,#f97316 100%)}
+.frozen-card{filter:grayscale(1) contrast(.9) opacity(.7)}
+.chip{width:40px;height:28px;border-radius:7px;background:linear-gradient(135deg,#fde68a,#ca8a04);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+
+/* ==================== DAILY BONUS ==================== */
+.streak-row{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0 12px}
+.sday{
+  padding:7px 2px;border-radius:11px;text-align:center;font-size:10px;font-weight:800;
+  background:var(--surf2);color:var(--muted);border:1px solid var(--border);
+}
+.sday.done{background:rgba(34,197,94,.16);color:var(--ok);border-color:rgba(34,197,94,.35)}
+.sday.now{background:var(--acc);color:var(--acc-t);border-color:transparent;box-shadow:0 4px 12px var(--acc-glow);transform:scale(1.05)}
+
+/* ==================== ONLINE STRIP & RICH LIST ==================== */
+.online-strip{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 8px}
+.online-strip::-webkit-scrollbar{display:none}
+.online-chip{
+  display:flex;flex-direction:column;align-items:center;gap:5px;min-width:62px;
+  cursor:pointer;transition:transform .15s;
+}
+.online-chip:active{transform:scale(.92)}
+.online-chip span{font-size:11px;font-weight:700;max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.top-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 10px;border-radius:16px;margin-bottom:7px;
+  background:var(--surf2);border:1px solid var(--border);cursor:pointer;
+  transition:transform .15s,border-color .2s;
+}
+.top-row:hover{border-color:var(--acc)}
+.top-row:active{transform:scale(.98)}
+.top-row.me-row{border-color:var(--acc);background:linear-gradient(90deg,var(--surf2),rgba(255,94,156,.1))}
+.rank-num{width:26px;text-align:center;font-weight:900;font-size:15px;flex-shrink:0}
+
+/* ==================== CASE ROULETTE ==================== */
+.case-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.case-tile{
+  background:var(--surf2);border:1.5px solid var(--border);border-radius:18px;
+  padding:14px 10px;text-align:center;cursor:pointer;position:relative;overflow:hidden;
+  transition:transform .18s cubic-bezier(.34,1.56,.64,1),border-color .2s,box-shadow .2s;
+}
+.case-tile:hover{transform:translateY(-3px);border-color:var(--acc);box-shadow:0 10px 24px var(--acc-glow)}
+.case-tile:active{transform:scale(.95)}
+.case-icon{font-size:40px;display:inline-block;animation:floatY 2.8s ease-in-out infinite}
+
+.reel-stage{
+  position:relative;width:100%;height:118px;overflow:hidden;
+  border-radius:18px;background:var(--bg);border:2px solid var(--border);
+  margin:14px 0;
+}
+.reel-pointer{
+  position:absolute;top:0;bottom:0;left:50%;width:3px;transform:translateX(-50%);
+  background:var(--acc);z-index:5;box-shadow:0 0 14px var(--acc);
+}
+.reel-pointer::before,.reel-pointer::after{
+  content:"";position:absolute;left:50%;transform:translateX(-50%);
+  border-left:8px solid transparent;border-right:8px solid transparent;
+}
+.reel-pointer::before{top:0;border-top:10px solid var(--acc)}
+.reel-pointer::after{bottom:0;border-bottom:10px solid var(--acc)}
+.reel-track{
+  display:flex;align-items:center;gap:8px;height:100%;padding:0 10px;
+  will-change:transform;
+}
+.reel-card{
+  min-width:96px;height:96px;border-radius:14px;background:var(--surf2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  padding:6px;text-align:center;flex-shrink:0;border:2px solid transparent;
+}
+.r-common{border-color:#94a3b8;background:linear-gradient(180deg,var(--surf2),rgba(148,163,184,.18))}
+.r-rare{border-color:#38bdf8;background:linear-gradient(180deg,var(--surf2),rgba(56,189,248,.22))}
+.r-epic{border-color:#a855f7;background:linear-gradient(180deg,var(--surf2),rgba(168,85,247,.26))}
+.r-legendary{border-color:#f59e0b;background:linear-gradient(180deg,var(--surf2),rgba(245,158,11,.28))}
+.r-mythic{border-color:#ff2e93;background:linear-gradient(180deg,var(--surf2),rgba(255,46,147,.34));box-shadow:0 0 18px rgba(255,46,147,.4)}
+
+.win-reveal{
+  position:relative;text-align:center;padding:12px 6px;overflow:hidden;
+  animation:popIn .4s cubic-bezier(.34,1.56,.64,1);
+}
+.sunburst{
+  position:absolute;top:50%;left:50%;width:260px;height:260px;
+  margin:-130px 0 0 -130px;border-radius:50%;opacity:.28;pointer-events:none;
+  background:repeating-conic-gradient(var(--acc) 0deg 12deg,transparent 12deg 24deg);
+  animation:spinSlow 9s linear infinite;
+}
+
+/* ==================== GAMES: ROULETTE & MINES ==================== */
+.coin-stage{
+  width:88px;height:88px;margin:10px auto 14px;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%,#ffe082,#f59e0b 65%,#b45309);
+  display:grid;place-items:center;font-size:40px;
+  box-shadow:0 10px 26px rgba(245,158,11,.42);
+}
+.coin-stage.spinning{animation:coinFlip .35s linear infinite}
+
+.mines-grid{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:12px 0;
+}
+.mcell{
+  aspect-ratio:1;border-radius:13px;border:1.5px solid var(--border);
+  background:var(--surf2);font-size:22px;display:grid;place-items:center;
+  transition:transform .14s,background .2s,border-color .2s;
+}
+.mcell:hover:not(:disabled){border-color:var(--acc);transform:scale(1.04)}
+.mcell:active:not(:disabled){transform:scale(.92)}
+.mcell.safe{background:rgba(34,197,94,.2);border-color:var(--ok);animation:popIn .25s}
+.mcell.boom{background:rgba(255,71,87,.28);border-color:var(--err);animation:shake .35s}
+
+/* ==================== AUTH / PIN / DRAWERS / MODALS ==================== */
+.full-screen{
+  position:fixed;inset:0;z-index:70;background:var(--bg);background-image:var(--bg-grad);
+  display:none;flex-direction:column;justify-content:center;align-items:center;
+  padding:20px;overflow-y:auto;
+}
+.full-screen.show{display:flex}
+.auth-card{width:100%;max-width:420px}
+.av-grid{
+  display:grid;grid-template-columns:repeat(6,1fr);gap:7px;max-height:175px;
+  overflow-y:auto;padding:4px;margin-bottom:10px;
+}
+.av-opt{
+  aspect-ratio:1;border-radius:13px;border:2px solid transparent;
+  background:var(--surf2);font-size:22px;display:grid;place-items:center;
+  transition:transform .14s,border-color .15s;
+}
+.av-opt.on{border-color:var(--acc);background:rgba(255,94,156,.16);transform:scale(1.07)}
+
 .pin-dots{display:flex;justify-content:center;gap:14px;margin:20px 0 26px}
 .dot{width:15px;height:15px;border-radius:50%;border:2px solid var(--muted);transition:.15s}
-.dot.on{background:var(--acc);border-color:var(--acc);transform:scale(1.15)}
-.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:260px;margin:0 auto}
-.key{height:58px;border-radius:50%;border:none;background:var(--surf2);color:var(--text);font-size:22px;font-weight:800;cursor:pointer}
-.key:active{background:var(--acc);color:var(--acc-t)}
+.dot.on{background:var(--acc);border-color:var(--acc);transform:scale(1.2);box-shadow:0 0 12px var(--acc-glow)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:255px;margin:0 auto}
+.key{
+  height:58px;border-radius:50%;border:1px solid var(--border);
+  background:var(--surf2);color:var(--text);font-size:22px;font-weight:800;
+  transition:transform .1s,background .15s;
+}
+.key:active{background:var(--acc);color:var(--acc-t);transform:scale(.92)}
 
-/* Modal & Toast */
-.modal-bg{position:absolute;inset:0;background:rgba(0,0,0,.65);z-index:60;display:none;align-items:flex-end;justify-content:center}
-.modal-bg.show{display:flex}
-.sheet{width:100%;background:var(--surf);border-radius:24px 24px 0 0;padding:18px 16px 26px;max-height:82%;overflow-y:auto;border-top:1px solid var(--border)}
-.handle{width:40px;height:4px;border-radius:99px;background:var(--surf3);margin:0 auto 14px}
+.modal-bg{
+  position:fixed;inset:0;background:rgba(4,6,14,.72);backdrop-filter:blur(6px);
+  z-index:80;display:none;align-items:flex-end;justify-content:center;
+}
+.modal-bg.show{display:flex;animation:fadeIn .18s ease}
+.sheet{
+  width:100%;max-width:520px;background:var(--surf);
+  border-radius:26px 26px 0 0;padding:14px 16px calc(24px + env(safe-area-inset-bottom,0px));
+  max-height:88dvh;overflow-y:auto;border-top:1px solid var(--border);
+  animation:sheetUp .28s cubic-bezier(.22,1,.36,1);
+}
+.handle{width:42px;height:4px;border-radius:99px;background:var(--surf3);margin:0 auto 14px}
+
+.chat-box{
+  max-height:330px;min-height:200px;overflow-y:auto;
+  display:flex;flex-direction:column;gap:8px;padding:8px 2px;margin:10px 0;
+}
+.msg{
+  max-width:84%;padding:10px 13px;border-radius:17px;font-size:13.5px;
+  line-height:1.38;word-break:break-word;animation:popIn .2s ease;
+}
+.msg.me{align-self:flex-end;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--acc-t);border-bottom-right-radius:5px}
+.msg.th{align-self:flex-start;background:var(--surf2);color:var(--text);border-bottom-left-radius:5px;border:1px solid var(--border)}
+
 #toast{
-  position:absolute;top:42px;left:50%;transform:translateX(-50%);
-  background:var(--acc);color:var(--acc-t);padding:9px 16px;border-radius:99px;
-  font-weight:800;font-size:12.5px;z-index:99;display:none;max-width:90%;text-align:center;
-  box-shadow:0 8px 24px rgba(0,0,0,.5);
+  position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+  background:var(--surf);color:var(--text);border:1.5px solid var(--acc);
+  padding:10px 18px;border-radius:99px;font-weight:800;font-size:13px;
+  z-index:120;display:none;max-width:92%;text-align:center;
+  box-shadow:0 12px 30px rgba(0,0,0,.45),0 0 18px var(--acc-glow);
+  animation:toastDrop .25s cubic-bezier(.34,1.56,.64,1);
+}
+#fxCanvas{position:fixed;inset:0;pointer-events:none;z-index:110}
+.float-delta{
+  position:fixed;left:50%;top:110px;transform:translateX(-50%);
+  font-size:22px;font-weight:950;z-index:115;pointer-events:none;
+  text-shadow:0 4px 14px rgba(0,0,0,.45);
+  animation:floatDelta 1.15s cubic-bezier(.22,1,.36,1) forwards;
 }
 
-/* Улучшения: фокус, безопасные зоны телефона, установленное приложение */
-button{touch-action:manipulation}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.scroll{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
-.bnav{height:calc(72px + env(safe-area-inset-bottom,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
-@media(display-mode:standalone){.statusbar{display:none}.topbar{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* ==================== KEYFRAMES ==================== */
+@keyframes fadeSlideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
+@keyframes toastDrop{from{opacity:0;transform:translate(-50%,-18px) scale(.9)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes shimmer{0%{transform:translateX(-120%)}35%,100%{transform:translateX(160%)}}
+@keyframes pulseGreen{0%{box-shadow:0 0 0 0 rgba(34,197,94,.7)}70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+@keyframes glowGold{from{box-shadow:0 0 10px rgba(255,215,0,.45)}to{box-shadow:0 0 22px rgba(255,215,0,.95)}}
+@keyframes firePulse{from{box-shadow:0 0 10px rgba(255,94,0,.6)}to{box-shadow:0 0 24px rgba(255,30,0,.95)}}
+@keyframes iceGlow{from{box-shadow:0 0 10px rgba(56,189,248,.45)}to{box-shadow:0 0 20px rgba(186,230,253,.95)}}
+@keyframes galaxyPulse{from{box-shadow:0 0 14px rgba(255,0,204,.65)}to{box-shadow:0 0 26px rgba(0,255,204,.95)}}
+@keyframes flicker{0%,100%{opacity:1}50%{opacity:.6}52%{opacity:1}78%{opacity:.75}}
+@keyframes coinFlip{0%{transform:rotateY(0deg)}100%{transform:rotateY(360deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes floatDelta{0%{opacity:1;transform:translate(-50%,0) scale(.9)}25%{transform:translate(-50%,-18px) scale(1.12)}100%{opacity:0;transform:translate(-50%,-72px) scale(.95)}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
-<div id="phone">
-  <div id="toast"></div>
-  <div class="statusbar">
-    <span id="clock">12:00</span>
-    <span>ПЯТОК-5G 🛰️ 98%</span>
-  </div>
+<canvas id="fxCanvas"></canvas>
+<div id="toast"></div>
 
-  <!-- AUTH SCREEN -->
-  <div id="authScr" class="screen show">
-    <div style="text-align:center;margin-bottom:20px">
-      <div style="font-size:54px">🪙</div>
-      <h2 style="margin:6px 0 4px">Банк Пяточков</h2>
-      <div class="m">Всемирный и Межгалактический Суперапп</div>
+<!-- ==================== AUTH SCREEN ==================== -->
+<div id="authScr" class="full-screen show">
+  <div class="auth-card">
+    <div style="text-align:center;margin-bottom:18px">
+      <div style="font-size:62px;animation:floatY 2.6s ease-in-out infinite">🐷</div>
+      <h1 style="margin:6px 0 4px;font-size:28px;font-weight:950;letter-spacing:-.5px">Банк Пяточков</h1>
+      <div class="m">1 пятак = <b>$1 000</b> · новичкам — <b>5 000 П</b> + карта</div>
     </div>
-    <div class="box">
-      <div class="g2" style="margin-bottom:12px">
-        <button class="btn" id="mLogin" onclick="setMode('login')">Вход</button>
-        <button class="btn sec" id="mReg" onclick="setMode('reg')">Регистрация</button>
+    <div class="card">
+      <div class="seg">
+        <button id="mLogin" class="on" onclick="setAuthMode('login')">Вход</button>
+        <button id="mReg" onclick="setAuthMode('reg')">Регистрация</button>
       </div>
       <input id="aLogin" placeholder="Логин (от 3 символов)" autocomplete="username">
-      <input id="aPass" type="password" placeholder="Пароль (от 4 символов)" autocomplete="current-password">
+      <input id="aPass" type="password" placeholder="Пароль (от 4 символов)" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitAuth()">
       <div id="regFields" style="display:none">
-        <input id="aName" placeholder="Имя (видно друзьям в чате)">
-        <select id="aAv">
-          <option value="🚀">🚀 Космонавт</option>
-          <option value="🛸">🛸 Капитан НЛО</option>
-          <option value="🪐">🪐 Властелин Колец</option>
-          <option value="👽">👽 Марсианин</option>
-          <option value="🦁">🦁 Банкир-Лев</option>
-          <option value="💎">💎 Алмазный Пяток</option>
-        </select>
-        <select id="aTheme">
-          <option value="tbank">🟡 Стиль Т-Банк Dark & Gold</option>
-          <option value="sber">🟢 Стиль Сбер Изумруд</option>
-          <option value="alfa">🔴 Стиль Альфа Кармин</option>
-          <option value="cosmos">🟣 Стиль Космос Неон</option>
-        </select>
+        <input id="aName" placeholder="Ваше имя (видят все игроки)">
+        <div class="m" style="margin-bottom:6px">Выберите аватарку:</div>
+        <div class="av-grid" id="regAvGrid"></div>
       </div>
       <button class="btn" id="aSubmit" onclick="submitAuth()">Войти в банк</button>
-      <div class="m" style="margin-top:10px;text-align:center">Новым клиентам: <b>15 000 П</b> + 3 карты</div>
     </div>
-    <div id="savedUsersBox" style="margin-top:6px"></div>
-  </div>
-
-  <!-- PIN SCREEN -->
-  <div id="pinScr" class="screen">
-    <div style="text-align:center">
-      <div style="font-size:44px" id="pinAv">🚀</div>
-      <h3 style="margin:8px 0 4px" id="pinUserName">Вход по PIN-коду</h3>
-      <div class="m">Введите 4-значный PIN</div>
-      <div class="pin-dots" id="pinDots">
-        <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
-      </div>
-      <div class="keypad">
-        <button class="key" onclick="pinTap('1')">1</button><button class="key" onclick="pinTap('2')">2</button><button class="key" onclick="pinTap('3')">3</button>
-        <button class="key" onclick="pinTap('4')">4</button><button class="key" onclick="pinTap('5')">5</button><button class="key" onclick="pinTap('6')">6</button>
-        <button class="key" onclick="pinTap('7')">7</button><button class="key" onclick="pinTap('8')">8</button><button class="key" onclick="pinTap('9')">9</button>
-        <button class="key" style="font-size:13px" onclick="logout(true)">Выйти</button><button class="key" onclick="pinTap('0')">0</button><button class="key" onclick="pinDel()">⌫</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MAIN SHELL -->
-  <div class="topbar">
-    <div class="brand">
-      <div class="avatar-badge" id="topAv">🚀</div>
-      <div>
-        <div style="line-height:1.1">Банк Пяточков</div>
-        <div class="m" style="font-size:11px" id="topId">PTK-0000-0000</div>
-      </div>
-    </div>
-    <div class="row" style="gap:6px">
-      <button class="pill acc" onclick="tickMonth()">⏩ +1 Мес</button>
-      <button class="pill" title="Полный экран" onclick="document.getElementById('phone').classList.toggle('full')">⛶</button>
-    </div>
-  </div>
-
-  <div class="scroll" id="view"></div>
-
-  <nav class="bnav">
-    <button class="nbtn on" onclick="goTab('portfolio',this)"><span class="ni">💼</span>Портфель</button>
-    <button class="nbtn" onclick="goTab('payments',this)"><span class="ni">💸</span>Платежи</button>
-    <button class="nbtn" onclick="goTab('market',this)"><span class="ni">📈</span>Купить</button>
-    <button class="nbtn" onclick="goTab('chat',this)"><span class="ni">💬</span>Чат</button>
-    <button class="nbtn" onclick="goTab('profile',this)"><span class="ni">👤</span>Профиль</button>
-  </nav>
-
-  <!-- BOTTOM SHEET MODAL -->
-  <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
-    <div class="sheet">
-      <div class="handle"></div>
-      <div id="modalBody"></div>
+    <div id="savedAccs" style="text-align:center"></div>
+    <div style="text-align:center;margin-top:10px">
+      <button class="pill" onclick="openCloudModal()">🌐 Настроить общий онлайн-сервер</button>
     </div>
   </div>
 </div>
 
-<script>
-const DB_KEY = 'ptk_bank_db_v3';
-const SES_KEY = 'ptk_bank_session_v3';
-let TAB = 'portfolio', MODE = 'login', HIDE = false, ALLTX = false, DEFER = null, ACTIVE_FID = null, PIN_BUF = '', CUR_USER = null;
+<!-- ==================== PIN SCREEN ==================== -->
+<div id="pinScr" class="full-screen">
+  <div style="text-align:center;max-width:320px;width:100%">
+    <div id="pinAvWrap" style="display:flex;justify-content:center;margin-bottom:10px"></div>
+    <h2 id="pinName">Вход по PIN</h2>
+    <div class="m">Введите 4-значный PIN-код</div>
+    <div class="pin-dots" id="pinDots">
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+    <div class="keypad">
+      <button class="key" onclick="pinTap('1')">1</button><button class="key" onclick="pinTap('2')">2</button><button class="key" onclick="pinTap('3')">3</button>
+      <button class="key" onclick="pinTap('4')">4</button><button class="key" onclick="pinTap('5')">5</button><button class="key" onclick="pinTap('6')">6</button>
+      <button class="key" onclick="pinTap('7')">7</button><button class="key" onclick="pinTap('8')">8</button><button class="key" onclick="pinTap('9')">9</button>
+      <button class="key" style="font-size:13px" onclick="logout(true)">Выйти</button><button class="key" onclick="pinTap('0')">0</button><button class="key" onclick="pinDel()">⌫</button>
+    </div>
+  </div>
+</div>
 
-const MARKET = {
-  'PTK-TECH': {name:'Пяток-Технолоджис', price:1240, ch:2.4, hist:[1180,1200,1215,1240]},
-  'MARS-ORE': {name:'МарсРуда', price:580, ch:-1.1, hist:[610,595,588,580]},
-  'STAR-OIL': {name:'Звёздная Нефть', price:3420, ch:4.8, hist:[3150,3260,3310,3420]},
-  'COSMO-BTC': {name:'Космо-Биткоин', price:9850, ch:3.2, hist:[9200,9450,9600,9850]},
-  'LUNA-GOLD': {name:'Лунное Золото', price:2150, ch:0.9, hist:[2100,2120,2135,2150]}
+<!-- ==================== MAIN APP ==================== -->
+<div id="app" style="display:none">
+  <header class="topbar">
+    <button class="brand-btn" onclick="goTab('profile')">
+      <div id="topAvSlot"></div>
+      <div>
+        <div style="font-weight:900;font-size:15px;line-height:1.15" id="topName">Игрок</div>
+        <div class="m" style="font-size:11.5px" id="topId">PTK-0000</div>
+      </div>
+    </button>
+    <div class="top-actions">
+      <button class="online-pill" onclick="openOnlineModal()" title="Кто сейчас на сайте">
+        <span class="pulse-dot"></span>
+        <span id="onlineCount">1</span>
+      </button>
+      <button class="icon-btn" onclick="openNotifDrawer()" title="Уведомления">
+        🔔<span class="badge" id="notifBadge" style="display:none">0</span>
+      </button>
+      <button class="icon-btn" onclick="openChatDrawer()" title="Чат">
+        💬<span class="badge" id="chatBadge" style="display:none">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main-view" id="view"></main>
+
+  <nav class="bnav" id="bnav">
+    <button class="nbtn on" data-tab="home" onclick="goTab('home')"><span class="ni">🏠</span>Главный</button>
+    <button class="nbtn" data-tab="pay" onclick="goTab('pay')"><span class="ni">💸</span>Платежи</button>
+    <button class="nbtn" data-tab="shop" onclick="goTab('shop')"><span class="ni">🛍️</span>Магазин</button>
+    <button class="nbtn" data-tab="market" onclick="goTab('market')"><span class="ni">📈</span>Биржа</button>
+    <button class="nbtn" data-tab="profile" onclick="goTab('profile')"><span class="ni">👤</span>Профиль</button>
+  </nav>
+</div>
+
+<!-- ==================== BOTTOM SHEET MODAL ==================== -->
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this && !MODAL_LOCK)closeModal()">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   НАСТРОЙКА ОБЩЕГО ОНЛАЙНА МЕЖДУ РАЗНЫМИ УСТРОЙСТВАМИ (ОПЦИОНАЛЬНО)
+   Вставьте сюда URL вашей бесплатной базы Firebase Realtime Database
+   (например: "https://my-pyatok-default-rtdb.europe-west1.firebasedatabase.app"),
+   и все реальные игроки с любых телефонов и ПК будут видеть друг друга в реальном времени!
+   Также можно подключить прямо внутри приложения: Профиль → Онлайн-сервер.
+   ========================================================================== */
+const DEFAULT_CLOUD_DB_URL = "";
+
+const DB_KEY = 'ptk_piggy_v5';
+const OLD_DB_KEY = 'ptk_bank_db_v3';
+const SES_KEY = 'ptk_piggy_session_v5';
+const CLOUD_KEY = 'ptk_piggy_cloud_url';
+const USD_RATE = 1000; // 1 пятак = $1 000
+const ONLINE_TTL = 22000; // 22 сек — считается в сети
+
+const AVATARS = [
+  '🐷','🚀','🛸','🪐','👽','🦁','💎','🦊','🐺','🐉','🦄','🐱',
+  '🐶','🐼','🐸','🦉','🦈','🐙','👑','🎩','🤖','👾','🥷','🧙',
+  '🧛','🦸','👨‍🚀','🧑‍💻','🔥','⚡','🌟','🍀','🎯','💰','🪙','🏆'
+];
+
+const FRAMES = [
+  {id:'none',    name:'Без рамки',        price:0,      desc:'Классический чистый стиль'},
+  {id:'neon',    name:'Неоновый импульс', price:2500,   desc:'Бирюзово-розовое вращение'},
+  {id:'ice',     name:'Кристальный лёд',  price:4500,   desc:'Холодное сияние кристаллов'},
+  {id:'gold',    name:'Золотой ореол',    price:8000,   desc:'Сияющее королевское золото'},
+  {id:'hacker',  name:'Кибер-Хакер',      price:12000,  desc:'Неоновый пунктир Матрицы'},
+  {id:'fire',    name:'Огненная аура',    price:18000,  desc:'Пульсирующее пламя'},
+  {id:'rainbow', name:'Радужный вихрь',   price:25000,  desc:'Быстрый RGB-спектр'},
+  {id:'galaxy',  name:'Галактический бог',price:50000,  desc:'Легендарное космическое сияние'}
+];
+
+const CARD_SKINS = [
+  {id:'std',    name:'Piggy Стандарт', price:0,     cls:'skin-std'},
+  {id:'neon',   name:'Неон Кибер',     price:5000,  cls:'skin-neon'},
+  {id:'cosmos', name:'Галактика',      price:10000, cls:'skin-cosmos'},
+  {id:'gold',   name:'Чистое Золото',  price:15000, cls:'skin-gold'},
+  {id:'plasma', name:'Плазма',         price:22000, cls:'skin-plasma'},
+  {id:'hacker', name:'Хакер 0xFF',     price:30000, cls:'skin-hacker'}
+];
+
+const TITLES = [
+  {id:'none',    name:'Нет титула',      price:0},
+  {id:'trader',  name:'📈 Трейдер',      price:3000},
+  {id:'lucky',   name:'🍀 Везунчик',     price:6000},
+  {id:'whale',   name:'🐳 Кит Пяточков', price:15000},
+  {id:'tycoon',  name:'👑 Магнат',       price:35000},
+  {id:'legend',  name:'🌌 Легенда',      price:75000}
+];
+
+const CASES = [
+  {
+    id:'basic', name:'Базовый кейс', icon:'🎁', price:500, accent:'#38bdf8',
+    loot:[
+      {name:'Космо-кофе', icon:'☕', rarity:'common', val:220, w:34},
+      {name:'Монетка удачи', icon:'🪙', rarity:'common', val:380, w:28},
+      {name:'Наушники Pro', icon:'🎧', rarity:'rare', val:750, w:20},
+      {name:'Смарт-часы', icon:'⌚', rarity:'rare', val:1100, w:11},
+      {name:'Игровой ноутбук', icon:'💻', rarity:'epic', val:2200, w:5},
+      {name:'Золотой слиток', icon:'🧈', rarity:'legendary', val:4500, w:2}
+    ]
+  },
+  {
+    id:'rare', name:'Редкий кейс', icon:'💎', price:2000, accent:'#a855f7',
+    loot:[
+      {name:'Геймпад Neon', icon:'🎮', rarity:'common', val:950, w:30},
+      {name:'VR-шлем', icon:'🥽', rarity:'rare', val:1800, w:26},
+      {name:'Неоновый байк', icon:'🏍️', rarity:'epic', val:3400, w:22},
+      {name:'Спорткар', icon:'🏎️', rarity:'epic', val:5200, w:13},
+      {name:'Алмазная корона', icon:'👑', rarity:'legendary', val:9500, w:7},
+      {name:'Частная яхта', icon:'🛥️', rarity:'mythic', val:18000, w:2}
+    ]
+  },
+  {
+    id:'cosmo', name:'Космо-кейс', icon:'🚀', price:6000, accent:'#f59e0b',
+    loot:[
+      {name:'Скафандр X', icon:'👨‍🚀', rarity:'rare', val:3200, w:32},
+      {name:'Лунный дрон', icon:'🛸', rarity:'epic', val:6800, w:28},
+      {name:'Звездолёт «Пяток»', icon:'🚀', rarity:'epic', val:11500, w:20},
+      {name:'Участок на Марсе', icon:'🪐', rarity:'legendary', val:22000, w:13},
+      {name:'Чёрная дыра в банке', icon:'🌌', rarity:'mythic', val:45000, w:7}
+    ]
+  },
+  {
+    id:'mythic', name:'Мифический кейс', icon:'👑', price:15000, accent:'#ff2e93',
+    loot:[
+      {name:'Квантовый чип', icon:'🧬', rarity:'epic', val:9500, w:34},
+      {name:'Золотой дракон', icon:'🐉', rarity:'legendary', val:21000, w:30},
+      {name:'Кибер-Империя', icon:'🏙️', rarity:'legendary', val:34000, w:20},
+      {name:'Звезда Пяточков', icon:'🌟', rarity:'mythic', val:68000, w:12},
+      {name:'Артефакт Создателя', icon:'🔮', rarity:'mythic', val:125000, w:4}
+    ]
+  }
+];
+const RARITY_RU = {common:'Обычный', rare:'Редкий', epic:'Эпический', legendary:'Легендарный', mythic:'Мифический'};
+
+const DEFAULT_MARKET = {
+  'PTK':  {name:'Пяток Коин',     price:1250, ch:2.1, hist:[1180,1205,1190,1220,1235,1250]},
+  'PIG':  {name:'Piggy Tech',     price:640,  ch:-0.8,hist:[660,655,648,652,645,640]},
+  'STAR': {name:'Starline Energy',price:3180, ch:3.6, hist:[2940,3010,3050,3090,3120,3180]},
+  'NEON': {name:'Neon AI Labs',   price:4890, ch:1.9, hist:[4620,4700,4680,4790,4810,4890]},
+  'GOLD': {name:'Цифровое Золото',price:8400, ch:0.5, hist:[8280,8310,8340,8360,8380,8400]}
 };
-const RATES = {'USD (Земля)':92.5, 'EUR (Европа)':101.2, 'RUB (РФ)':1.05, 'CRD (Империя)':450, 'MARS (Марс)':18.4};
-const SHOP_ITEMS = [
-  {id:'ship', icon:'🚀', name:'Звездолёт «Пяток-1»', price:12000},
-  {id:'suit', icon:'👨‍🚀', name:'Золотой скафандр', price:3200},
-  {id:'moon', icon:'🌕', name:'Участок на Луне', price:8500},
-  {id:'cat', icon:'🐱', name:'Космо-Кот с лазером', price:1900}
+
+const DAILY_REWARDS = [250, 400, 650, 900, 1250, 1800, 3000];
+
+const QUESTS = [
+  {id:'q_case',  icon:'🎁', name:'Охотник за лутом',  desc:'Откройте хотя бы 1 кейс',         reward:500,  check:u => (u.stats?.cases||0) >= 1},
+  {id:'q_frame', icon:'✨', name:'Стильный профиль',  desc:'Купите любую рамку для аватара',  reward:700,  check:u => (u.ownedFrames?.length||1) >= 2},
+  {id:'q_tx',    icon:'💸', name:'Щедрая душа',       desc:'Сделайте перевод другому игроку', reward:600,  check:u => (u.stats?.transfers||0) >= 1},
+  {id:'q_game',  icon:'🎰', name:'Испытатель удачи',  desc:'Сыграйте 3 раза в мини-игры',     reward:800,  check:u => (u.stats?.games||0) >= 3},
+  {id:'q_rich',  icon:'💎', name:'Клуб 25 000 П',     desc:'Накопите 25 000 П на балансе',    reward:1500, check:u => (u.balance||0) >= 25000},
+  {id:'q_stock', icon:'📈', name:'Первый инвестор',   desc:'Купите акцию на бирже',           reward:650,  check:u => Object.values(u.holdings||{}).some(v=>v>0)}
 ];
-const STORIES = [
-  {icon:'🎁', title:'Кэшбэк до 30%', bg:'linear-gradient(135deg,#eab308,#ea580c)', text:'Крути Барабан суперкэшбэка во вкладке «Портфель» и забирай до 2 500 П на баланс.'},
-  {icon:'🪐', title:'Вклад 21%', bg:'linear-gradient(135deg,#10b981,#0f766e)', text:'Открывай вклад «Орбитальный» и нажимай «⏩ +1 Мес» в шапке, чтобы получать проценты.'},
-  {icon:'💬', title:'Чат по ID', bg:'linear-gradient(135deg,#6366f1,#a855f7)', text:'Скопируй свой PTK-ID из Профиля. Открой сайт в другом окне, создай второй аккаунт — и переводи Пятоки прямо в чате!'},
-  {icon:'💳', title:'3D-Карты', bg:'linear-gradient(135deg,#ef4444,#991b1b)', text:'Нажми на любую карту в Портфеле, чтобы перевернуть её, увидеть CVV и кнопку заморозки.'}
-];
+
+// ==================== STATE ====================
+let TAB = 'home', SHOP_SUB = 'cases', CHAT_TAB = 'global', ACTIVE_DM = null;
+let AUTH_MODE = 'login', REG_AV = '🐷', PIN_BUF = '', CUR_ID = null;
+let HIDE_BAL = false, ALL_TX = false, SOUND_ON = true, MODAL_LOCK = false;
+let DEFER_INSTALL = null, SPIN_BUSY = false;
+let MINES = {active:false, bet:200, bombs:4, board:[], revealed:[], mult:1};
+let CLOUD_URL = '', SSE = null, CLOUD_CONNECTED = false;
+const BC = ('BroadcastChannel' in window) ? new BroadcastChannel('ptk_piggy_rt') : null;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const fmt = n => Number(n || 0).toLocaleString('ru-RU', {maximumFractionDigits:2}) + ' П';
-const nowStr = () => new Date().toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
-const stampStr = () => new Date().toLocaleString('ru-RU', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
+const fmt = n => Math.round((Number(n)||0)*100)/100 === Math.floor(Number(n)||0)
+  ? Number(n||0).toLocaleString('ru-RU',{maximumFractionDigits:0}) + ' П'
+  : Number(n||0).toLocaleString('ru-RU',{maximumFractionDigits:2}) + ' П';
+const fmtUsd = n => '$' + Math.round((Number(n)||0) * USD_RATE).toLocaleString('ru-RU');
+const timeStr = () => new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+const stampStr = () => new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 
-function toast(msg) {
-  const el = $('toast');
-  el.textContent = msg;
-  el.style.display = 'block';
-  clearTimeout(el._t);
-  el._t = setTimeout(() => el.style.display = 'none', 2600);
+// ==================== SOUND ENGINE (WEB AUDIO) ====================
+let ACTX = null;
+function playSfx(type){
+  if(!SOUND_ON) return;
+  try{
+    if(!ACTX) ACTX = new (window.AudioContext || window.webkitAudioContext)();
+    if(ACTX.state === 'suspended') ACTX.resume();
+    const t = ACTX.currentTime;
+    const beep = (freq, dur, wave='sine', vol=0.07, delay=0) => {
+      const o = ACTX.createOscillator(), g = ACTX.createGain();
+      o.type = wave; o.frequency.setValueAtTime(freq, t+delay);
+      g.gain.setValueAtTime(vol, t+delay);
+      g.gain.exponentialRampToValueAtTime(0.0001, t+delay+dur);
+      o.connect(g); g.connect(ACTX.destination);
+      o.start(t+delay); o.stop(t+delay+dur);
+    };
+    if(type==='click') beep(620, 0.045, 'triangle', 0.045);
+    else if(type==='tick') beep(920, 0.025, 'square', 0.025);
+    else if(type==='coin'){ beep(880,0.08,'sine',0.07,0); beep(1320,0.14,'sine',0.07,0.07); }
+    else if(type==='win'){ beep(523,0.1,'triangle',0.08,0); beep(659,0.1,'triangle',0.08,0.09); beep(784,0.12,'triangle',0.08,0.18); beep(1046,0.24,'triangle',0.09,0.28); }
+    else if(type==='lose'){ beep(260,0.14,'sawtooth',0.06,0); beep(170,0.22,'sawtooth',0.06,0.12); }
+    else if(type==='pop'){ beep(540,0.06,'sine',0.06,0); beep(760,0.08,'sine',0.05,0.04); }
+  }catch{}
 }
 
-// Безопасное хеширование (работает и на HTTPS, и при локальном открытии file://)
-async function hashPass(str) {
-  if (window.crypto && crypto.subtle) {
+// ==================== CONFETTI & FLOATING FX ====================
+const fxCvs = $('fxCanvas'), fxCtx = fxCvs.getContext('2d');
+let PARTICLES = [], FX_RAF = null;
+function resizeFx(){ fxCvs.width = innerWidth; fxCvs.height = innerHeight; }
+addEventListener('resize', resizeFx); resizeFx();
+
+function launchConfetti(count=65, colors=['#ff5e9c','#ffca28','#38bdf8','#22c55e','#a855f7']){
+  for(let i=0;i<count;i++){
+    const ang = -Math.PI/2 + (Math.random()-0.5)*1.5;
+    const spd = 6 + Math.random()*11;
+    PARTICLES.push({
+      x: innerWidth/2 + (Math.random()-0.5)*90,
+      y: innerHeight*0.42,
+      vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd - 2,
+      size: 5 + Math.random()*6,
+      rot: Math.random()*360, vrot: (Math.random()-0.5)*14,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      life: 1
+    });
+  }
+  if(!FX_RAF) tickFx();
+}
+function tickFx(){
+  fxCtx.clearRect(0,0,fxCvs.width,fxCvs.height);
+  PARTICLES.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.vy += 0.34; p.vx *= 0.99;
+    p.rot += p.vrot; p.life -= 0.014;
+    fxCtx.save();
+    fxCtx.globalAlpha = Math.max(0, p.life);
+    fxCtx.translate(p.x, p.y);
+    fxCtx.rotate(p.rot*Math.PI/180);
+    fxCtx.fillStyle = p.color;
+    fxCtx.fillRect(-p.size/2, -p.size/2, p.size, p.size*0.65);
+    fxCtx.restore();
+  });
+  PARTICLES = PARTICLES.filter(p => p.life > 0 && p.y < fxCvs.height + 30);
+  if(PARTICLES.length) FX_RAF = requestAnimationFrame(tickFx);
+  else { FX_RAF = null; fxCtx.clearRect(0,0,fxCvs.width,fxCvs.height); }
+}
+
+function floatDelta(amount){
+  const el = document.createElement('div');
+  el.className = 'float-delta';
+  el.style.color = amount >= 0 ? 'var(--ok)' : 'var(--err)';
+  el.textContent = (amount >= 0 ? '+' : '') + fmt(amount);
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1200);
+}
+
+function toast(msg, sfx){
+  const el = $('toast');
+  el.textContent = msg;
+  el.style.display = 'none';
+  void el.offsetWidth;
+  el.style.display = 'block';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.style.display = 'none', 2700);
+  if(sfx) playSfx(sfx);
+}
+
+// ==================== PASSWORD HASH ====================
+async function hashPass(str){
+  if(window.crypto && crypto.subtle){
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ptk_salt_' + str));
     return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
   }
   let h = 2166136261;
-  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
-  return 'f_' + (h >>> 0).toString(16);
+  for(let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return 'f_' + (h>>>0).toString(16);
 }
 
-function getDB() {
-  let db;
-  try { db = JSON.parse(localStorage.getItem(DB_KEY)); } catch {}
-  if (!db || !db.users) {
-    db = {
-      users: {
-        'PTK-0000-0001': {login:'bot_assist', pass:'', name:'Пяток-Ассистент', avatar:'🤖', ptk_id:'PTK-0000-0001', bot:true, balance:9999999, theme:'cosmos', friends:[]},
-        'PTK-0000-0002': {login:'bot_mars', pass:'', name:'Капитан Марс', avatar:'🛸', ptk_id:'PTK-0000-0002', bot:true, balance:540000, theme:'alfa', friends:[]},
-        'PTK-0000-0003': {login:'bot_saturn', pass:'', name:'Инвестор Сатурн', avatar:'🪐', ptk_id:'PTK-0000-0003', bot:true, balance:820000, theme:'sber', friends:[]}
-      },
-      messages: []
-    };
-    localStorage.setItem(DB_KEY, JSON.stringify(db));
-  }
-  return db;
+// ==================== DATABASE & REAL-TIME SYNC ====================
+function emptyDB(){
+  return { users:{}, messages:[], globalChat:[], market: JSON.parse(JSON.stringify(DEFAULT_MARKET)) };
 }
-function saveDB(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
-function genCard(p) { return `${p} ${1000+Math.floor(Math.random()*9000)} ${1000+Math.floor(Math.random()*9000)} ${1000+Math.floor(Math.random()*9000)}`; }
-function genId(db) {
+
+function genShortId(db){
   let id;
-  do { id = `PTK-${1000+Math.floor(Math.random()*9000)}-${1000+Math.floor(Math.random()*9000)}`; } while (db.users[id]);
+  let tries = 0;
+  do {
+    id = 'PTK-' + String(1000 + Math.floor(Math.random()*9000));
+    tries++;
+  } while (db.users[id] && tries < 9000);
   return id;
 }
 
-function me() { return getDB().users[CUR_USER]; }
-function updateMe(fn) {
+function genCardNum(){
+  const seg = () => String(1000 + Math.floor(Math.random()*9000));
+  return `5200 ${seg()} ${seg()} ${seg()}`;
+}
+
+function normalizeUser(u, pid){
+  u.ptk_id = pid;
+  u.avatar = u.avatar || '🐷';
+  u.frame = u.frame || 'none';
+  u.ownedFrames = Array.isArray(u.ownedFrames) ? u.ownedFrames : ['none'];
+  if(!u.ownedFrames.includes('none')) u.ownedFrames.unshift('none');
+  u.cardSkin = u.cardSkin || 'std';
+  u.ownedSkins = Array.isArray(u.ownedSkins) ? u.ownedSkins : ['std'];
+  if(!u.ownedSkins.includes('std')) u.ownedSkins.unshift('std');
+  u.title = u.title || 'none';
+  u.ownedTitles = Array.isArray(u.ownedTitles) ? u.ownedTitles : ['none'];
+  u.balance = Number(u.balance) || 0;
+  u.piggy = Number(u.piggy) || 0;
+  u.mode = u.mode || 'dark';
+  u.accent = u.accent || 'piggy';
+  u.pin = u.pin || '';
+  u.card = u.card || { num: genCardNum(), exp:'09/30', cvv:String(100+Math.floor(Math.random()*900)), frozen:false };
+  u.history = Array.isArray(u.history) && u.history.length ? u.history : [u.balance];
+  u.txs = Array.isArray(u.txs) ? u.txs : [];
+  u.inventory = Array.isArray(u.inventory) ? u.inventory : [];
+  u.holdings = u.holdings || {};
+  u.notifs = Array.isArray(u.notifs) ? u.notifs : [];
+  u.claimedQuests = Array.isArray(u.claimedQuests) ? u.claimedQuests : [];
+  u.stats = u.stats || {cases:0, transfers:0, games:0};
+  u.streak = Number(u.streak) || 0;
+  u.lastDaily = Number(u.lastDaily) || 0;
+  u.lastSeen = Number(u.lastSeen) || 0;
+  u.isOnline = Boolean(u.isOnline);
+  u.unreadChat = Number(u.unreadChat) || 0;
+  return u;
+}
+
+function getDB(){
+  let db;
+  try{ db = JSON.parse(localStorage.getItem(DB_KEY)); }catch{}
+  if(!db || !db.users){
+    db = emptyDB();
+    // Миграция реальных пользователей из старой версии (строго без ботов!)
+    try{
+      const old = JSON.parse(localStorage.getItem(OLD_DB_KEY));
+      if(old && old.users){
+        Object.values(old.users).forEach(ou => {
+          if(ou.bot || !ou.login) return;
+          const shortId = genShortId(db);
+          db.users[shortId] = normalizeUser({
+            login: ou.login, pass: ou.pass, name: ou.name || ou.login,
+            avatar: ou.avatar || '🐷', balance: ou.balance ?? 5000,
+            piggy: ou.piggy ?? 0, pin: ou.pin || '',
+            holdings: ou.holdings || {},
+            txs: Array.isArray(ou.txs) ? ou.txs.slice(0,30) : [],
+            card: ou.cards && ou.cards[0] ? {num:ou.cards[0].num, exp:ou.cards[0].exp, cvv:ou.cards[0].cvv, frozen:!!ou.cards[0].frozen} : null
+          }, shortId);
+        });
+      }
+    }catch{}
+    localStorage.setItem(DB_KEY, JSON.stringify(db));
+  }
+  if(!db.market) db.market = JSON.parse(JSON.stringify(DEFAULT_MARKET));
+  if(!Array.isArray(db.messages)) db.messages = [];
+  if(!Array.isArray(db.globalChat)) db.globalChat = [];
+  // Убираем любых случайных ботов, если попали
+  Object.keys(db.users).forEach(k => {
+    if(db.users[k]?.bot) delete db.users[k];
+    else normalizeUser(db.users[k], k);
+  });
+  return db;
+}
+
+function saveDB(db, pushCloud=true){
+  localStorage.setItem(DB_KEY, JSON.stringify(db));
+  if(BC) BC.postMessage({type:'sync', ts:Date.now()});
+  if(pushCloud && CLOUD_URL) cloudPushDB(db);
+}
+
+// ==================== OPTIONAL CLOUD REALTIME SYNC (FIREBASE RTDB) ====================
+function getCloudUrl(){
+  const qp = new URLSearchParams(location.search).get('db');
+  if(qp && qp.startsWith('https://')){
+    const clean = qp.replace(/\/+$/,'');
+    localStorage.setItem(CLOUD_KEY, clean);
+    return clean;
+  }
+  return (localStorage.getItem(CLOUD_KEY) || DEFAULT_CLOUD_DB_URL || '').replace(/\/+$/,'');
+}
+
+async function cloudPullInitial(){
+  if(!CLOUD_URL) return;
+  try{
+    const r = await fetch(CLOUD_URL + '/pyatok_v5.json');
+    if(!r.ok) return;
+    const remote = await r.json();
+    if(remote && remote.users){
+      mergeRemoteDB(remote);
+      CLOUD_CONNECTED = true;
+      renderIfActive();
+    } else {
+      await cloudPushDB(getDB());
+      CLOUD_CONNECTED = true;
+    }
+    startCloudStream();
+  }catch{ CLOUD_CONNECTED = false; }
+}
+
+function mergeRemoteDB(remote){
+  const local = getDB();
+  const merged = emptyDB();
+  merged.market = remote.market || local.market;
+  merged.users = {};
+  const allIds = new Set([...Object.keys(local.users), ...Object.keys(remote.users||{})]);
+  allIds.forEach(id => {
+    const lu = local.users[id], ru = remote.users?.[id];
+    if(lu && ru){
+      if(id === CUR_ID){
+        // Берем более свежие поля, сохраняя входящие переводы/уведомления
+        merged.users[id] = normalizeUser({...ru, ...lu,
+          balance: (ru._updatedAt||0) > (lu._updatedAt||0) ? ru.balance : lu.balance,
+          notifs: (ru.notifs?.length||0) > (lu.notifs?.length||0) ? ru.notifs : lu.notifs,
+          txs: (ru.txs?.length||0) > (lu.txs?.length||0) ? ru.txs : lu.txs
+        }, id);
+      } else {
+        merged.users[id] = normalizeUser((ru._updatedAt||0) >= (lu._updatedAt||0) ? ru : lu, id);
+      }
+    } else if(ru && !ru.bot){
+      merged.users[id] = normalizeUser(ru, id);
+    } else if(lu && !lu.bot){
+      merged.users[id] = normalizeUser(lu, id);
+    }
+  });
+  const msgMap = new Map();
+  [...local.messages, ...(remote.messages||[])].forEach(m => msgMap.set(m.id || (m.ts+m.from+m.text), m));
+  merged.messages = Array.from(msgMap.values()).slice(-120);
+  const gMap = new Map();
+  [...local.globalChat, ...(remote.globalChat||[])].forEach(m => gMap.set(m.id || (m.ts+m.from+m.text), m));
+  merged.globalChat = Array.from(gMap.values()).slice(-80);
+  localStorage.setItem(DB_KEY, JSON.stringify(merged));
+}
+
+let pushTimer = null;
+function cloudPushDB(db){
+  if(!CLOUD_URL) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(async () => {
+    try{
+      await fetch(CLOUD_URL + '/pyatok_v5.json', {
+        method:'PUT',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(db)
+      });
+      CLOUD_CONNECTED = true;
+    }catch{ CLOUD_CONNECTED = false; }
+  }, 220);
+}
+
+function startCloudStream(){
+  if(!CLOUD_URL || typeof EventSource === 'undefined') return;
+  if(SSE){ try{ SSE.close(); }catch{} }
+  try{
+    SSE = new EventSource(CLOUD_URL + '/pyatok_v5.json');
+    SSE.addEventListener('put', e => {
+      try{
+        const payload = JSON.parse(e.data);
+        if(payload && payload.path === '/' && payload.data && payload.data.users){
+          mergeRemoteDB(payload.data);
+          CLOUD_CONNECTED = true;
+          renderIfActive();
+        }
+      }catch{}
+    });
+    SSE.onerror = () => { CLOUD_CONNECTED = false; };
+  }catch{}
+}
+
+// ==================== ONLINE PRESENCE ====================
+function isUserOnline(u){
+  if(!u) return false;
+  if(u.ptk_id === CUR_ID && document.visibilityState !== 'hidden') return true;
+  return Boolean(u.isOnline) && (Date.now() - (u.lastSeen||0) < ONLINE_TTL);
+}
+
+function lastSeenLabel(u){
+  if(isUserOnline(u)) return '<span style="color:var(--ok);font-weight:800">● В сети</span>';
+  if(!u.lastSeen) return '<span class="m">○ Не в сети</span>';
+  const sec = Math.max(1, Math.floor((Date.now() - u.lastSeen)/1000));
+  if(sec < 60) return '<span class="m">○ Был(а) только что</span>';
+  const min = Math.floor(sec/60);
+  if(min < 60) return `<span class="m">○ Не в сети · ${min} мин. назад</span>`;
+  const hr = Math.floor(min/60);
+  if(hr < 24) return `<span class="m">○ Не в сети · ${hr} ч. назад</span>`;
+  return `<span class="m">○ Не в сети · ${Math.floor(hr/24)} дн. назад</span>`;
+}
+
+function heartbeat(online=true){
+  if(!CUR_ID) return;
+  const db = getDB(), u = db.users[CUR_ID];
+  if(!u) return;
+  u.isOnline = online;
+  u.lastSeen = Date.now();
+  u._updatedAt = Date.now();
+  saveDB(db, true);
+  updateTopBar();
+}
+
+setInterval(() => {
+  if(CUR_ID && document.visibilityState === 'visible'){
+    heartbeat(true);
+    if(TAB === 'home') refreshLiveOnlineParts();
+  }
+}, 6000);
+
+document.addEventListener('visibilitychange', () => {
+  if(!CUR_ID) return;
+  heartbeat(document.visibilityState === 'visible');
+});
+window.addEventListener('beforeunload', () => {
+  if(!CUR_ID) return;
+  const db = getDB(), u = db.users[CUR_ID];
+  if(u){
+    u.isOnline = false;
+    u.lastSeen = Date.now();
+    u._updatedAt = Date.now();
+    localStorage.setItem(DB_KEY, JSON.stringify(db));
+    if(BC) BC.postMessage({type:'sync'});
+    if(CLOUD_URL && navigator.sendBeacon){
+      // Попытка обновить статус при закрытии вкладки
+      fetch(CLOUD_URL + `/pyatok_v5/users/${CUR_ID}/isOnline.json`, {method:'PUT', body:'false', keepalive:true}).catch(()=>{});
+    }
+  }
+});
+
+// ==================== USER HELPERS ====================
+function me(){ return CUR_ID ? getDB().users[CUR_ID] : null; }
+
+function updateDB(fn){
   const db = getDB();
-  const u = db.users[CUR_USER];
-  if (!u) return;
+  const u = db.users[CUR_ID];
+  if(!u) return;
   fn(u, db);
-  saveDB(db);
+  u._updatedAt = Date.now();
+  u.lastSeen = Date.now();
+  u.isOnline = true;
+  saveDB(db, true);
   render();
 }
-function addTx(u, title, cat, amount) {
-  u.txs.unshift({title, cat, amount: Math.round(amount*100)/100, ts: stampStr()});
-  if (u.txs.length > 40) u.txs.pop();
+
+function pushBalancePoint(u){
+  u.history = u.history || [];
+  u.history.push(Math.round(u.balance));
+  if(u.history.length > 24) u.history.shift();
 }
 
-// AUTH
-function setMode(m) {
-  MODE = m;
-  $('regFields').style.display = m === 'reg' ? 'block' : 'none';
-  $('mLogin').className = m === 'login' ? 'btn' : 'btn sec';
-  $('mReg').className = m === 'reg' ? 'btn' : 'btn sec';
-  $('aSubmit').textContent = m === 'login' ? 'Войти в банк' : 'Создать аккаунт';
+function addTx(u, title, cat, amount){
+  const rounded = Math.round(amount*100)/100;
+  u.txs.unshift({id:Date.now()+Math.random(), title, cat, amount:rounded, ts:stampStr()});
+  if(u.txs.length > 50) u.txs.pop();
+  pushBalancePoint(u);
 }
 
-async function submitAuth() {
-  const login = $('aLogin').value.trim().toLowerCase();
+function pushNotif(u, icon, text){
+  u.notifs = u.notifs || [];
+  u.notifs.unshift({id:Date.now()+Math.random(), icon, text, ts:stampStr(), read:false});
+  if(u.notifs.length > 35) u.notifs.pop();
+}
+
+function renderAvatar(u, size='', showStatus=true){
+  const fr = u?.frame || 'none';
+  const online = isUserOnline(u);
+  return `<div class="av-box ${size} fr-${esc(fr)}">
+    <div class="av-ring"></div>
+    <div class="av-core">${esc(u?.avatar || '🐷')}</div>
+    ${showStatus ? `<div class="av-status ${online?'on':''}"></div>` : ''}
+  </div>`;
+}
+
+function getTitleLabel(u){
+  const t = TITLES.find(x => x.id === (u?.title||'none'));
+  return t && t.id !== 'none' ? `<span class="tag" style="color:var(--acc);border:1px solid var(--acc-glow)">${esc(t.name)}</span>` : '';
+}
+
+function applyTheme(u){
+  document.documentElement.dataset.mode = u?.mode || 'dark';
+  document.documentElement.dataset.accent = u?.accent || 'piggy';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.content = (u?.mode === 'light') ? '#f2f4fa' : '#0c0e16';
+}
+
+// ==================== AUTH & PIN ====================
+function renderRegAvatars(){
+  $('regAvGrid').innerHTML = AVATARS.map(a =>
+    `<button type="button" class="av-opt ${a===REG_AV?'on':''}" onclick="REG_AV='${a}';renderRegAvatars();playSfx('click')">${a}</button>`
+  ).join('');
+}
+
+function setAuthMode(m){
+  AUTH_MODE = m;
+  $('mLogin').classList.toggle('on', m==='login');
+  $('mReg').classList.toggle('on', m==='reg');
+  $('regFields').style.display = m==='reg' ? 'block' : 'none';
+  $('aSubmit').textContent = m==='login' ? 'Войти в банк' : 'Создать аккаунт';
+  if(m==='reg') renderRegAvatars();
+  playSfx('click');
+}
+
+function renderSavedAccs(){
+  const users = Object.values(getDB().users);
+  if(!users.length){ $('savedAccs').innerHTML = ''; return; }
+  $('savedAccs').innerHTML = `<div class="m" style="margin-bottom:7px">Зарегистрированные аккаунты:</div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center">
+      ${users.map(u => `<button class="pill" onclick="$('aLogin').value='${esc(u.login)}';setAuthMode('login');$('aPass').focus()">
+        ${esc(u.avatar)} @${esc(u.login)} <span style="opacity:.6">(${esc(u.ptk_id)})</span>
+      </button>`).join('')}
+    </div>`;
+}
+
+async function submitAuth(){
+  const login = $('aLogin').value.trim().toLowerCase().replace(/^@/,'');
   const pass = $('aPass').value.trim();
-  if (login.length < 3 || pass.length < 4) return toast('Логин от 3, пароль от 4 символов');
+  if(login.length < 3) return toast('Логин должен быть от 3 символов', 'lose');
+  if(pass.length < 4) return toast('Пароль должен быть от 4 символов', 'lose');
   const db = getDB();
   const ph = await hashPass(pass);
 
-  if (MODE === 'login') {
-    const found = Object.values(db.users).find(u => !u.bot && u.login === login && u.pass === ph);
-    if (!found) return toast('Неверный логин или пароль');
+  if(AUTH_MODE === 'login'){
+    const found = Object.values(db.users).find(u => u.login === login && u.pass === ph);
+    if(!found) return toast('Неверный логин или пароль', 'lose');
     openSession(found.ptk_id, false);
+    playSfx('win');
   } else {
-    if (Object.values(db.users).some(u => u.login === login)) return toast('Этот логин уже занят');
-    const pid = genId(db);
+    if(Object.values(db.users).some(u => u.login === login)) return toast('Этот логин уже занят', 'lose');
+    const pid = genShortId(db);
     const name = $('aName').value.trim() || login;
-    const avatar = $('aAv').value;
-    const theme = $('aTheme').value;
-    db.users[pid] = {
-      login, pass: ph, name, avatar, ptk_id: pid, theme, pin: '',
-      balance: 15000, cashback: 350, piggy: 500,
-      cards: [
-        {id:1, title:'Пяток Black', sys:'VISA', style:'c-tbank', num:genCard('4276'), exp:'08/30', cvv:String(100+Math.floor(Math.random()*900)), frozen:false},
-        {id:2, title:'СберКосмос', sys:'Mastercard', style:'c-sber', num:genCard('5469'), exp:'11/29', cvv:String(100+Math.floor(Math.random()*900)), frozen:false},
-        {id:3, title:'Альфа-Галактика', sys:'ПятокМир', style:'c-alfa', num:genCard('2200'), exp:'05/31', cvv:String(100+Math.floor(Math.random()*900)), frozen:false}
-      ],
-      deposits: [], loans: [],
-      taxes: [
-        {id:1, title:'Налог на орбитальное притяжение', amount:450},
-        {id:2, title:'Межгалактический сбор за кислород', amount:280}
-      ],
-      holdings: {}, inventory: [],
-      friends: ['PTK-0000-0001'],
-      txs: [{title:'Приветственный бонус', cat:'Бонус', amount:15000, ts:nowStr()}]
-    };
-    db.messages.push({from:'PTK-0000-0001', to:pid, text:'Добро пожаловать в Банк Пяточков! Делись своим PTK-ID из Профиля, добавляй друзей и переводи Пятоки прямо в чате.', amount:0, ts:nowStr()});
-    saveDB(db);
-    toast('Аккаунт создан! ID: ' + pid);
+    const nu = normalizeUser({
+      login, pass: ph, name, avatar: REG_AV,
+      balance: 5000, piggy: 0, frame: 'none', cardSkin: 'std',
+      history: [5000], isOnline: true, lastSeen: Date.now(), _updatedAt: Date.now(),
+      txs: [{id:Date.now(), title:'Приветственный бонус', cat:'Бонус', amount:5000, ts:stampStr()}],
+      notifs: [{id:Date.now(), icon:'🎉', text:`Добро пожаловать! Ваш короткий ID: ${pid}`, ts:stampStr(), read:false}]
+    }, pid);
+    db.users[pid] = nu;
+    saveDB(db, true);
+    toast(`Аккаунт создан! Ваш ID: ${pid}`, 'win');
+    launchConfetti(50);
     openSession(pid, false);
   }
 }
 
-function openSession(pid, checkPin=true) {
-  CUR_USER = pid;
+function openSession(pid, checkPin=true){
+  CUR_ID = pid;
   localStorage.setItem(SES_KEY, pid);
   const u = me();
-  if (!u) return logout(false);
-  document.documentElement.dataset.theme = u.theme || 'tbank';
+  if(!u) return logout(false);
+  applyTheme(u);
   $('authScr').classList.remove('show');
-  if (checkPin && u.pin) {
+  if(checkPin && u.pin){
     PIN_BUF = '';
-    $('pinAv').textContent = u.avatar;
-    $('pinUserName').textContent = u.name;
+    $('pinAvWrap').innerHTML = renderAvatar(u, 'lg', false);
+    $('pinName').textContent = u.name;
     renderPinDots();
     $('pinScr').classList.add('show');
+    $('app').style.display = 'none';
   } else {
     $('pinScr').classList.remove('show');
+    $('app').style.display = 'flex';
+    heartbeat(true);
     render();
   }
 }
 
-function logout(msg=true) {
-  CUR_USER = null;
+function logout(msg=true){
+  if(CUR_ID) heartbeat(false);
+  CUR_ID = null;
   localStorage.removeItem(SES_KEY);
   $('pinScr').classList.remove('show');
+  $('app').style.display = 'none';
   $('authScr').classList.add('show');
-  renderSavedAccounts();
-  if (msg) toast('Вы вышли из аккаунта');
+  renderSavedAccs();
+  if(msg) toast('Вы вышли из аккаунта', 'click');
 }
 
-function renderSavedAccounts() {
-  const real = Object.values(getDB().users).filter(u => !u.bot);
-  $('savedUsersBox').innerHTML = real.length ? `<div class="m" style="text-align:center;margin-bottom:6px">Аккаунты на этом устройстве:</div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${real.map(u=>`<button class="pill" onclick="$('aLogin').value='${esc(u.login)}';setMode('login');toast('Введите пароль для @${esc(u.login)}')">${esc(u.avatar)} @${esc(u.login)}</button>`).join('')}</div>` : '';
-}
-
-function pinTap(d) {
-  if (PIN_BUF.length >= 4) return;
-  PIN_BUF += d;
-  renderPinDots();
-  if (PIN_BUF.length === 4) {
-    if (PIN_BUF === me().pin) {
+function pinTap(d){
+  if(PIN_BUF.length >= 4) return;
+  PIN_BUF += d; playSfx('click'); renderPinDots();
+  if(PIN_BUF.length === 4){
+    if(PIN_BUF === me().pin){
       $('pinScr').classList.remove('show');
-      render();
-      toast('Добро пожаловать!');
+      $('app').style.display = 'flex';
+      heartbeat(true); render(); toast('Добро пожаловать!', 'win');
     } else {
-      PIN_BUF = '';
-      renderPinDots();
-      toast('Неверный PIN-код');
+      PIN_BUF = ''; renderPinDots(); toast('Неверный PIN-код', 'lose');
     }
   }
 }
-function pinDel() { PIN_BUF = PIN_BUF.slice(0,-1); renderPinDots(); }
-function renderPinDots() {
-  document.querySelectorAll('#pinDots .dot').forEach((el,i) => el.classList.toggle('on', i < PIN_BUF.length));
+function pinDel(){ PIN_BUF = PIN_BUF.slice(0,-1); playSfx('click'); renderPinDots(); }
+function renderPinDots(){
+  document.querySelectorAll('#pinDots .dot').forEach((d,i)=>d.classList.toggle('on', i < PIN_BUF.length));
 }
 
-// NAVIGATION & RENDER
-function goTab(t, btn) {
-  TAB = t;
-  document.querySelectorAll('.nbtn').forEach(b => b.classList.remove('on'));
-  if (btn) btn.classList.add('on');
+// ==================== TOPBAR & NAVIGATION ====================
+function updateTopBar(){
+  const db = getDB(), u = db.users[CUR_ID];
+  if(!u) return;
+  $('topAvSlot').innerHTML = renderAvatar(u, 'sm', true);
+  $('topName').textContent = u.name;
+  $('topId').textContent = u.ptk_id;
+  const onlineUsers = Object.values(db.users).filter(isUserOnline);
+  $('onlineCount').textContent = onlineUsers.length;
+  const unreadN = (u.notifs||[]).filter(n => !n.read).length;
+  $('notifBadge').style.display = unreadN ? 'grid' : 'none';
+  $('notifBadge').textContent = unreadN > 9 ? '9+' : unreadN;
+  const unreadC = u.unreadChat || 0;
+  $('chatBadge').style.display = unreadC ? 'grid' : 'none';
+  $('chatBadge').textContent = unreadC > 9 ? '9+' : unreadC;
+}
+
+function goTab(tab){
+  if(TAB === tab) return;
+  TAB = tab; playSfx('click');
+  document.querySelectorAll('#bnav .nbtn').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  window.scrollTo({top:0, behavior:'smooth'});
   render();
 }
 
-function openModal(html) { $('modalBody').innerHTML = html; $('modalBg').classList.add('show'); }
-function closeModal() { $('modalBg').classList.remove('show'); }
-function openStory(i) {
-  const s = STORIES[i];
-  openModal(`<div style="text-align:center;padding:8px 0"><div style="font-size:52px">${s.icon}</div><h2 style="margin:8px 0">${s.title}</h2><p class="m" style="font-size:14px;line-height:1.5">${s.text}</p><button class="btn" onclick="closeModal()">Понятно!</button></div>`);
+function openModal(html, lock=false){
+  MODAL_LOCK = lock;
+  $('modalBody').innerHTML = html;
+  $('modalBg').classList.add('show');
+}
+function closeModal(){
+  MODAL_LOCK = false;
+  $('modalBg').classList.remove('show');
 }
 
-function render() {
-  const db = getDB(), u = db.users[CUR_USER];
-  if (!u) return;
-  document.documentElement.dataset.theme = u.theme || 'tbank';
-  $('topAv').textContent = u.avatar;
-  $('topId').textContent = u.ptk_id;
+// ==================== SVG BALANCE CHART ====================
+function buildBalanceChart(hist){
+  const pts = (hist && hist.length > 1) ? hist : [hist?.[0]||0, hist?.[0]||0];
+  const W = 340, H = 96, pad = 10;
+  const min = Math.min(...pts), max = Math.max(...pts);
+  const span = (max - min) || 1;
+  const coords = pts.map((v,i) => {
+    const x = pad + (i/(pts.length-1))*(W - pad*2);
+    const y = H - pad - ((v - min)/span)*(H - pad*2.4);
+    return [x, y];
+  });
+  const line = coords.map((p,i) => `${i?'L':'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+  const area = `${line} L${coords[coords.length-1][0].toFixed(1)},${H} L${coords[0][0].toFixed(1)},${H} Z`;
+  const last = coords[coords.length-1];
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:96px;display:block;overflow:visible">
+    <defs>
+      <linearGradient id="balGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--acc)" stop-opacity="0.38"/>
+        <stop offset="100%" stop-color="var(--acc)" stop-opacity="0.0"/>
+      </linearGradient>
+    </defs>
+    <path d="${area}" fill="url(#balGrad)"/>
+    <path d="${line}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="5" fill="var(--acc)" stroke="var(--surf)" stroke-width="2.5"/>
+  </svg>`;
+}
+
+function buildSpark(hist, up){
+  const pts = hist || [10,12];
+  const W=84, H=28, min=Math.min(...pts), max=Math.max(...pts), sp=(max-min)||1;
+  const d = pts.map((v,i)=>`${i?'L':'M'}${(i/(pts.length-1)*W).toFixed(1)},${(H-3-(v-min)/sp*(H-6)).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" width="84" height="28"><path d="${d}" fill="none" stroke="${up?'var(--ok)':'var(--err)'}" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+}
+
+// ==================== MAIN RENDER ====================
+function renderIfActive(){
+  if(CUR_ID && $('app').style.display !== 'none'){
+    updateTopBar();
+    if(!$('modalBg').classList.contains('show') && !SPIN_BUSY) render();
+  }
+}
+
+function refreshLiveOnlineParts(){
+  updateTopBar();
+  const db = getDB();
+  const strip = $('onlineStripSlot');
+  if(strip) strip.innerHTML = renderOnlineStripHTML(db);
+  const topSlot = $('richListSlot');
+  if(topSlot) topSlot.innerHTML = renderRichListHTML(db);
+}
+
+function renderOnlineStripHTML(db){
+  const list = Object.values(db.users).sort((a,b) => Number(isUserOnline(b)) - Number(isUserOnline(a)));
+  return list.map(p => {
+    const on = isUserOnline(p);
+    return `<div class="online-chip" onclick="openPlayerModal('${esc(p.ptk_id)}')">
+      ${renderAvatar(p, 'sm', true)}
+      <span style="color:${on?'var(--text)':'var(--muted)'}">${esc(p.name)}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderRichListHTML(db){
+  const players = Object.values(db.users).sort((a,b) => (b.balance + b.piggy) - (a.balance + a.piggy));
+  if(!players.length) return '<div class="m">Пока нет игроков</div>';
+  const medals = ['🥇','🥈','🥉'];
+  return players.map((p,i) => {
+    const isMe = p.ptk_id === CUR_ID;
+    const total = p.balance + p.piggy;
+    return `<div class="top-row ${isMe?'me-row':''}" onclick="openPlayerModal('${esc(p.ptk_id)}')">
+      <div class="row-start" style="min-width:0">
+        <div class="rank-num">${medals[i] || (i+1)}</div>
+        ${renderAvatar(p, 'sm', true)}
+        <div style="min-width:0">
+          <div style="font-weight:800;font-size:14px;display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+            <span>${esc(p.name)}${isMe?' (Вы)':''}</span> ${getTitleLabel(p)}
+          </div>
+          <div style="font-size:11.5px;margin-top:2px">${esc(p.ptk_id)} · ${lastSeenLabel(p)}</div>
+        </div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div style="font-weight:900;font-size:14.5px;color:var(--acc)">${fmt(total)}</div>
+        <div class="m" style="font-size:11px">${fmtUsd(total)}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function render(){
+  const db = getDB(), u = db.users[CUR_ID];
+  if(!u) return;
+  applyTheme(u);
+  updateTopBar();
   const v = $('view');
 
-  if (TAB === 'portfolio') {
-    const spent = u.txs.filter(t => t.amount < 0);
-    const totalOut = spent.reduce((s,t) => s + Math.abs(t.amount), 0) || 1;
-    const byCat = {};
-    spent.forEach(t => byCat[t.cat] = (byCat[t.cat]||0) + Math.abs(t.amount));
-    const colors = ['#ffdd2d','#2ecc71','#3b82f6','#ef4444','#a855f7'];
-    const barSegs = Object.entries(byCat).slice(0,5).map(([c,val],i) => `<div style="width:${(val/totalOut*100).toFixed(1)}%;background:${colors[i%5]}" title="${esc(c)}"></div>`).join('');
+  // ==================== TAB 1: HOME ====================
+  if(TAB === 'home'){
+    const now = Date.now();
+    const canDaily = (now - (u.lastDaily||0)) >= 24*3600*1000;
+    const nextDay = (u.streak % 7);
+    const dailyAmt = DAILY_REWARDS[nextDay];
+    const leftMs = Math.max(0, 24*3600*1000 - (now - (u.lastDaily||0)));
+    const lh = Math.floor(leftMs/3600000), lm = Math.floor((leftMs%3600000)/60000);
+    const skinObj = CARD_SKINS.find(s => s.id === u.cardSkin) || CARD_SKINS[0];
+    const onlineCnt = Object.values(db.users).filter(isUserOnline).length;
+    const totalCnt = Object.keys(db.users).length;
 
-    v.innerHTML = `
-      <div class="stories">${STORIES.map((s,i)=>`<div class="story" style="background:${s.bg}" onclick="openStory(${i})"><span>${s.icon}</span><div>${s.title}</div></div>`).join('')}</div>
-
-      <div class="box">
+    v.innerHTML = `<div class="tab-anim">
+      <div class="card hero">
         <div class="row">
-          <span class="m">Общий баланс (Пятоки)</span>
-          <button class="pill" onclick="HIDE=!HIDE;render()">${HIDE?'👁 Показать':'🙈 Скрыть'}</button>
+          <span class="m" style="font-weight:700">Баланс Пяточков</span>
+          <button class="pill" onclick="HIDE_BAL=!HIDE_BAL;playSfx('click');render()">${HIDE_BAL?'👁 Показать':'🙈 Скрыть'}</button>
         </div>
-        <div class="bal">${HIDE ? '•••••• П' : fmt(u.balance)}</div>
-        <div class="row">
-          <span class="m">Кэшбэк: <b style="color:var(--acc)">${fmt(u.cashback)}</b> • Копилка: <b>${fmt(u.piggy)}</b></span>
-          <button class="btn sec sm" onclick="claimCashback()">Забрать</button>
+        <div class="bal-big">${HIDE_BAL ? '•••••• П' : fmt(u.balance)}</div>
+        <div class="usd-sub">${HIDE_BAL ? '≈ $••••••' : '≈ ' + fmtUsd(u.balance) + ' · Копилка: ' + fmt(u.piggy)}</div>
+        <div class="g2" style="margin-top:8px">
+          <button class="btn" onclick="goTab('pay')">💸 Перевести</button>
+          <button class="btn sec" onclick="openQrModal()">📱 Мой QR-код</button>
         </div>
       </div>
 
-      <div class="row" style="margin:2px 2px 6px"><h3 style="margin:0">Мои 3D-карты</h3><button class="pill" onclick="issueCardModal()">+ Выпустить карту</button></div>
-      <div class="cards-row">${u.cards.map(c => `
-        <div class="card-wrap" onclick="this.classList.toggle('flipped')">
-          <div class="card-inner">
-            <div class="card-face ${c.style} ${c.frozen?'frozen-card':''}">
-              <div class="row"><b>${esc(c.title)}</b><span class="tag" style="background:rgba(0,0,0,.35);color:#fff">${esc(c.sys)}</span></div>
+      <div class="card">
+        <div class="row" style="margin-bottom:4px">
+          <h3 style="margin:0">🎁 Ежедневный бонус</h3>
+          <span class="tag" style="color:var(--acc)">День ${nextDay+1} из 7</span>
+        </div>
+        <div class="streak-row">
+          ${DAILY_REWARDS.map((r,i)=>`<div class="sday ${i<nextDay?'done':i===nextDay?'now':''}">Д${i+1}<br>${r}</div>`).join('')}
+        </div>
+        <button class="btn ${canDaily?'':'sec'}" ${canDaily?'':'disabled'} onclick="claimDaily()">
+          ${canDaily ? `✨ Забрать +${fmt(dailyAmt)}` : `⏳ Следующий бонус через ${lh}ч ${lm}м`}
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:6px">
+          <h3 style="margin:0">📈 История баланса</h3>
+          <span class="m">Последние ${u.history.length} операций</span>
+        </div>
+        ${buildBalanceChart(u.history)}
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:4px">
+          <h3 style="margin:0">💳 Моя карта</h3>
+          <span class="m">Нажмите, чтобы перевернуть</span>
+        </div>
+        <div class="bank-card-wrap" onclick="this.classList.toggle('flipped');playSfx('click')">
+          <div class="bank-card-inner">
+            <div class="bank-face ${skinObj.cls} ${u.card.frozen?'frozen-card':''}">
+              <div class="row">
+                <b style="font-size:16px;letter-spacing:.5px">PYATOK BANK 🐷</b>
+                <span class="tag" style="background:rgba(0,0,0,.32);color:#fff">${esc(skinObj.name)}</span>
+              </div>
               <div class="chip"></div>
-              <div style="font-size:17px;letter-spacing:1.5px;font-weight:800">${esc(c.num)}</div>
-              <div class="row" style="font-size:12px"><span>${c.frozen?'❄️ Заморожена':'До '+esc(c.exp)}</span><span>Нажми для CVV ↻</span></div>
+              <div style="font-size:19px;letter-spacing:2px;font-weight:900">${HIDE_BAL ? '•••• •••• •••• ' + esc(u.card.num.slice(-4)) : esc(u.card.num)}</div>
+              <div class="row" style="font-size:12px;opacity:.92">
+                <div><div style="font-size:9px;opacity:.7">ВЛАДЕЛЕЦ</div><b>${esc(u.name.toUpperCase())}</b></div>
+                <div><div style="font-size:9px;opacity:.7">СРОК</div><b>${u.card.frozen?'❄️ ЗАМОРОЖЕНА':esc(u.card.exp)}</b></div>
+                <div><div style="font-size:9px;opacity:.7">ID</div><b>${esc(u.ptk_id)}</b></div>
+              </div>
             </div>
-            <div class="card-face card-back">
-              <div style="height:26px;background:#000;margin:-16px -16px 0"></div>
-              <div class="row"><span>CVV: <b>${esc(c.cvv)}</b></span><button class="btn sm ${c.frozen?'':'sec'}" onclick="event.stopPropagation();toggleFreeze(${c.id})">${c.frozen?'Разморозить':'❄️ Заморозить'}</button></div>
-              <button class="btn sec sm" onclick="event.stopPropagation();copyText('${esc(c.num)}','Номер карты скопирован')">📋 Копировать номер</button>
+            <div class="bank-face bank-back">
+              <div style="height:34px;background:#000;margin:-20px -20px 0"></div>
+              <div class="row">
+                <div><span class="m">Секретный CVV:</span> <b style="font-size:18px;margin-left:6px">${esc(u.card.cvv)}</b></div>
+                <button class="btn sm ${u.card.frozen?'ok':'sec'}" onclick="event.stopPropagation();toggleCardFreeze()">${u.card.frozen?'Разморозить':'❄️ Заморозить'}</button>
+              </div>
+              <div class="g2">
+                <button class="btn sec sm" style="width:100%" onclick="event.stopPropagation();copyStr('${esc(u.card.num)}','Номер карты скопирован!')">📋 Номер карты</button>
+                <button class="btn sm" style="width:100%" onclick="event.stopPropagation();goTab('shop');SHOP_SUB='skins';render()">🎨 Сменить скин</button>
+              </div>
             </div>
           </div>
-        </div>`).join('')}
-      </div>
-
-      <div class="g2" style="margin-bottom:12px">
-        <div class="box" style="margin:0">
-          <div style="font-size:24px">🎡</div>
-          <b style="font-size:13.5px">Суперкэшбэк</b>
-          <div class="m" style="margin:3px 0 8px">Выигрыш до 2 500 П</div>
-          <button class="btn sm" style="width:100%" onclick="spinWheel()">Крутить</button>
-        </div>
-        <div class="box" style="margin:0">
-          <div style="font-size:24px">🐷</div>
-          <b style="font-size:13.5px">Инвесткопилка</b>
-          <div class="m" style="margin:3px 0 8px">Внутри: ${fmt(u.piggy)}</div>
-          <button class="btn sec sm" style="width:100%" onclick="piggyModal()">Управлять</button>
         </div>
       </div>
 
-      <div class="box">
-        <div class="row"><h3>🏦 Вклады до 21%</h3><button class="btn sm" onclick="depositModal()">+ Открыть</button></div>
-        ${u.deposits.length ? u.deposits.map(d => `
-          <div class="item">
-            <div><b>${esc(d.title)}</b><div class="m">${d.rate}% год. • ${esc(d.ts)}</div></div>
-            <div class="row"><b>${fmt(d.amount)}</b><button class="btn sec sm" onclick="closeDeposit(${d.id})">Снять</button></div>
-          </div>`).join('') : '<div class="m">Нет открытых вкладов. Откройте вклад и жмите «+1 Мес»!</div>'}
+      <div class="card">
+        <div class="row" style="margin-bottom:4px">
+          <h3 style="margin:0">🟢 Игроки на сайте</h3>
+          <span class="m">Онлайн: <b style="color:var(--ok)">${onlineCnt}</b> из ${totalCnt}</span>
+        </div>
+        <div class="online-strip" id="onlineStripSlot">${renderOnlineStripHTML(db)}</div>
       </div>
 
-      <div class="box">
-        <h3>📊 Анализ расходов</h3>
-        <div class="bar-wrap">${barSegs || '<div style="width:100%;background:var(--surf3)"></div>'}</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">${Object.entries(byCat).slice(0,5).map(([c,val],i)=>`<span class="tag" style="border-left:3px solid ${colors[i%5]}">${esc(c)}: ${fmt(val)}</span>`).join('') || '<span class="m">Пока нет расходов</span>'}</div>
+      <div class="card">
+        <div class="row" style="margin-bottom:10px">
+          <h3 style="margin:0">🏆 Топ богачей</h3>
+          <span class="tag">Только реальные игроки</span>
+        </div>
+        <div id="richListSlot">${renderRichListHTML(db)}</div>
+      </div>
+    </div>`;
+  }
+
+  // ==================== TAB 2: PAYMENTS & GAMES ====================
+  else if(TAB === 'pay'){
+    v.innerHTML = `<div class="tab-anim">
+      <div class="card">
+        <h3>⚡ Перевод пяточков</h3>
+        <div class="m" style="margin-bottom:10px">Введите 4 цифры ID (например <b>4821</b> или <b>PTK-4821</b>), <b>@логин</b> или номер карты.</div>
+        <input id="trTo" placeholder="ID (4821), логин или номер карты">
+        <input id="trAmt" type="number" min="1" placeholder="Сумма в Пятоках">
+        <input id="trMsg" placeholder="Сообщение получателю (необязательно)">
+        <button class="btn" onclick="doTransfer()">💸 Отправить мгновенно</button>
       </div>
 
-      <div class="box">
-        <div class="row"><h3>📜 Последние операции</h3><button class="pill" onclick="ALLTX=!ALLTX;render()">${ALLTX?'Свернуть':'Все'}</button></div>
-        ${u.txs.slice(0, ALLTX ? 40 : 8).map(t => `
+      <div class="card">
+        <div class="row" style="margin-bottom:6px">
+          <h3 style="margin:0">🎰 Копилка-Рулетка</h3>
+          <span class="tag" style="color:var(--ok)">Шанс 50% · x2</span>
+        </div>
+        <div class="m" style="text-align:center">Удвой ставку одним броском золотого пятака!</div>
+        <div class="coin-stage" id="coinEl">🐷</div>
+        <div class="row" style="margin-bottom:8px">
+          <input id="rlBet" type="number" value="250" min="10" style="margin:0" placeholder="Ставка П">
+          <button class="pill" onclick="$('rlBet').value=Math.max(10,Math.floor(me().balance/2))">½</button>
+          <button class="pill" onclick="$('rlBet').value=Math.max(10,Math.floor(me().balance))">ALL</button>
+        </div>
+        <button class="btn" id="rlBtn" onclick="playRoulette()">🎲 Крутить на x2!</button>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:6px">
+          <h3 style="margin:0">💣 Космо-Мины 5×5</h3>
+          <span class="tag">${MINES.active ? `Множитель x${MINES.mult.toFixed(2)}` : 'До x15'}</span>
+        </div>
+        ${!MINES.active ? `
+          <div class="m" style="margin-bottom:8px">Открывай звёзды и забирай выигрыш в любой момент, избегая мин.</div>
+          <div class="g2">
+            <input id="mnBet" type="number" value="${MINES.bet}" min="50" placeholder="Ставка П" style="margin:0">
+            <select id="mnBombs" style="margin:0">
+              <option value="3" ${MINES.bombs===3?'selected':''}>3 мины (Легко)</option>
+              <option value="4" ${MINES.bombs===4?'selected':''}>4 мины (Норм)</option>
+              <option value="6" ${MINES.bombs===6?'selected':''}>6 мин (Риск)</option>
+              <option value="10" ${MINES.bombs===10?'selected':''}>10 мин (Хард)</option>
+            </select>
+          </div>
+          <button class="btn" style="margin-top:10px" onclick="startMines()">🚀 Начать игру</button>
+        ` : `
+          <div class="mines-grid">
+            ${Array.from({length:25},(_,i)=>{
+              const rev = MINES.revealed.includes(i);
+              return `<button class="mcell ${rev?'safe':''}" ${rev?'disabled':''} onclick="tapMine(${i})">${rev?'⭐':'❓'}</button>`;
+            }).join('')}
+          </div>
+          <button class="btn ok" ${MINES.revealed.length?'':'disabled'} onclick="cashoutMines()">
+            💰 Забрать ${fmt(Math.round(MINES.bet * MINES.mult))} (x${MINES.mult.toFixed(2)})
+          </button>
+        `}
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:8px">
+          <h3 style="margin:0">🐷 Инвесткопилка</h3>
+          <b style="color:var(--acc)">${fmt(u.piggy)}</b>
+        </div>
+        <div class="m" style="margin-bottom:10px">Храните накопления отдельно от основного счёта.</div>
+        <div class="row">
+          <input id="pgAmt" type="number" min="1" placeholder="Сумма П" style="margin:0">
+          <button class="btn sm" onclick="piggyOp(1)">+ Внести</button>
+          <button class="btn sec sm" onclick="piggyOp(-1)">Снять</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:6px">
+          <h3 style="margin:0">📜 История операций</h3>
+          <button class="pill" onclick="ALL_TX=!ALL_TX;render()">${ALL_TX?'Свернуть':'Все'}</button>
+        </div>
+        ${u.txs.length ? u.txs.slice(0, ALL_TX ? 50 : 8).map(t => `
           <div class="item">
-            <div><b>${esc(t.title)}</b><div class="m">${esc(t.cat)} • ${esc(t.ts)}</div></div>
+            <div><b style="font-size:13.5px">${esc(t.title)}</b><div class="m">${esc(t.cat)} · ${esc(t.ts)}</div></div>
             <div class="${t.amount>=0?'pos':'neg'}">${t.amount>=0?'+':''}${fmt(t.amount)}</div>
-          </div>`).join('')}
-      </div>`;
+          </div>`).join('') : '<div class="m">Операций пока нет</div>'}
+      </div>
+    </div>`;
   }
 
-  else if (TAB === 'payments') {
-    v.innerHTML = `
-      <div class="box">
-        <h3>⚡ Перевод по PTK-ID / Карте / Планете</h3>
-        <input id="trTo" placeholder="PTK-XXXX-XXXX или PLANET:Марс">
-        <input id="trAmt" type="number" placeholder="Сумма в Пятоках">
-        <input id="trCom" placeholder="Комментарий (уйдёт в чат)">
-        <div class="g2">
-          <button class="btn" onclick="doTransfer()">Перевести</button>
-          <button class="btn sec" onclick="qrModal()">📱 Мой QR-код</button>
+  // ==================== TAB 3: SHOP ====================
+  else if(TAB === 'shop'){
+    v.innerHTML = `<div class="tab-anim">
+      <div class="seg s4">
+        <button class="${SHOP_SUB==='cases'?'on':''}" onclick="SHOP_SUB='cases';playSfx('click');render()">📦 Кейсы</button>
+        <button class="${SHOP_SUB==='frames'?'on':''}" onclick="SHOP_SUB='frames';playSfx('click');render()">✨ Рамки</button>
+        <button class="${SHOP_SUB==='skins'?'on':''}" onclick="SHOP_SUB='skins';playSfx('click');render()">🎨 Карты</button>
+        <button class="${SHOP_SUB==='inv'?'on':''}" onclick="SHOP_SUB='inv';playSfx('click');render()">🎒 Вещи</button>
+      </div>
+
+      ${SHOP_SUB==='cases' ? `
+        <div class="card">
+          <h3>📦 Магазин кейсов</h3>
+          <div class="m" style="margin-bottom:12px">Крутите анимированную рулетку и выбивайте редкие артефакты!</div>
+          <div class="case-grid">
+            ${CASES.map(c => `<div class="case-tile" onclick="openCasePreview('${c.id}')">
+              <div class="case-icon">${c.icon}</div>
+              <div style="font-weight:900;font-size:14px;margin:8px 0 4px">${esc(c.name)}</div>
+              <span class="pill acc" style="display:inline-block">${fmt(c.price)}</span>
+            </div>`).join('')}
+          </div>
         </div>
-      </div>
+      `:''}
 
-      <div class="box">
-        <h3>🛍 Быстрая оплата (5% кэшбэк)</h3>
-        <div class="g2">
-          <button class="btn sec" onclick="paySrv('Гипер-Связь 5G',350)">📡 Связь 350 П</button>
-          <button class="btn sec" onclick="paySrv('Заправка Звездолёта',1200)">⛽ Топливо 1200 П</button>
-          <button class="btn sec" onclick="paySrv('Космо-Кофе',220)">☕ Кофе 220 П</button>
-          <button class="btn sec" onclick="paySrv('Щит от астероидов',890)">🛡 Щит 890 П</button>
+      ${SHOP_SUB==='frames' ? `
+        <div class="card">
+          <h3>✨ Анимированные рамки аватара</h3>
+          <div class="m" style="margin-bottom:12px">Рамка отображается вокруг вашей аватарки в топе, чате и профиле!</div>
+          <div class="g2">
+            ${FRAMES.map(f => {
+              const owned = u.ownedFrames.includes(f.id);
+              const eq = u.frame === f.id;
+              return `<div style="background:var(--surf2);border:1.5px solid ${eq?'var(--acc)':'var(--border)'};border-radius:18px;padding:14px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px">
+                ${renderAvatar({avatar:u.avatar, frame:f.id, ptk_id:u.ptk_id, isOnline:true}, 'lg', false)}
+                <div style="font-weight:800;font-size:13.5px">${esc(f.name)}</div>
+                <div class="m" style="font-size:11px;min-height:28px">${esc(f.desc)}</div>
+                ${eq
+                  ? `<button class="btn sec sm" style="width:100%" disabled>✅ Надета</button>`
+                  : owned
+                    ? `<button class="btn sm" style="width:100%" onclick="equipFrame('${f.id}')">Надеть</button>`
+                    : `<button class="btn sm" style="width:100%" onclick="buyFrame('${f.id}')">${fmt(f.price)}</button>`
+                }
+              </div>`;
+            }).join('')}
+          </div>
         </div>
-      </div>
+      `:''}
 
-      <div class="box">
-        <h3>🏛 Налоговая служба Галактики</h3>
-        ${u.taxes.length ? u.taxes.map(t => `
-          <div class="item">
-            <div><b>${esc(t.title)}</b><div class="m">${fmt(t.amount)}</div></div>
-            <button class="btn sm" onclick="payTax(${t.id})">Оплатить</button>
-          </div>`).join('') : '<div class="m">Все галактические налоги оплачены ✅</div>'}
-      </div>
+      ${SHOP_SUB==='skins' ? `
+        <div class="card">
+          <h3>🎨 Скины для банковской карты</h3>
+          <div class="g2">
+            ${CARD_SKINS.map(s => {
+              const owned = u.ownedSkins.includes(s.id);
+              const eq = u.cardSkin === s.id;
+              return `<div style="background:var(--surf2);border:1.5px solid ${eq?'var(--acc)':'var(--border)'};border-radius:18px;padding:10px;text-align:center">
+                <div class="${s.cls}" style="height:68px;border-radius:12px;margin-bottom:8px;display:flex;align-items:flex-end;justify-content:space-between;padding:8px;font-size:10px;font-weight:900;color:${s.id==='gold'?'#1b1404':'#fff'}">
+                  <span>PYATOK</span><span>🐷</span>
+                </div>
+                <div style="font-weight:800;font-size:13px;margin-bottom:7px">${esc(s.name)}</div>
+                ${eq
+                  ? `<button class="btn sec sm" style="width:100%" disabled>✅ Выбран</button>`
+                  : owned
+                    ? `<button class="btn sm" style="width:100%" onclick="equipSkin('${s.id}')">Применить</button>`
+                    : `<button class="btn sm" style="width:100%" onclick="buySkin('${s.id}')">${fmt(s.price)}</button>`
+                }
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
 
-      <div class="box">
-        <h3>💎 Залоговый центр</h3>
-        <input id="lnCol" placeholder="Что закладываете? (напр. Звездолёт)">
-        <input id="lnAmt" type="number" placeholder="Сумма займа до 100 000 П">
-        <button class="btn sec" style="margin-bottom:10px" onclick="takeLoan()">Получить под залог</button>
-        ${u.loans.length ? u.loans.map(l => `
-          <div class="item">
-            <div><b>${esc(l.col)}</b><div class="m">Долг: ${fmt(l.amount)}</div></div>
-            <button class="btn sec sm" onclick="repayLoan(${l.id})">Выкупить</button>
-          </div>`).join('') : '<div class="m">Активных залогов нет</div>'}
-      </div>`;
+        <div class="card">
+          <h3>👑 Титулы игрока</h3>
+          ${TITLES.map(t => {
+            const owned = u.ownedTitles.includes(t.id);
+            const eq = u.title === t.id;
+            return `<div class="item">
+              <div><b>${esc(t.name)}</b></div>
+              ${eq
+                ? `<span class="tag" style="color:var(--ok)">Надет ✅</span>`
+                : owned
+                  ? `<button class="btn sec sm" onclick="equipTitle('${t.id}')">Надеть</button>`
+                  : `<button class="btn sm" onclick="buyTitle('${t.id}')">${fmt(t.price)}</button>`
+              }
+            </div>`;
+          }).join('')}
+        </div>
+      `:''}
+
+      ${SHOP_SUB==='inv' ? `
+        <div class="card">
+          <div class="row" style="margin-bottom:8px">
+            <h3 style="margin:0">🎒 Мой инвентарь (${u.inventory.length})</h3>
+            ${u.inventory.length ? `<button class="pill" onclick="sellAllInv()">Продать всё</button>` : ''}
+          </div>
+          ${u.inventory.length ? u.inventory.map((it,idx) => `
+            <div class="item">
+              <div class="row-start">
+                <div class="r-${esc(it.rarity)}" style="width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:24px;border-width:2px;border-style:solid">${esc(it.icon)}</div>
+                <div>
+                  <b>${esc(it.name)}</b>
+                  <div class="m">${RARITY_RU[it.rarity]||'Предмет'} · ${fmt(it.val)}</div>
+                </div>
+              </div>
+              <div class="row" style="gap:6px">
+                <button class="btn sec sm" onclick="giftItemModal(${idx})">🎁</button>
+                <button class="btn sm" onclick="sellInv(${idx})">Продать</button>
+              </div>
+            </div>`).join('') : '<div class="m">Инвентарь пуст — откройте кейс во вкладке «📦 Кейсы»!</div>'}
+        </div>
+      `:''}
+    </div>`;
   }
 
-  else if (TAB === 'market') {
-    v.innerHTML = `
-      <div class="box">
-        <div class="row"><h3>📈 Галактическая Биржа</h3><button class="pill" onclick="tickMarket();render()">🔄 Котировки</button></div>
-        ${Object.entries(MARKET).map(([sym, m]) => {
-          const owned = u.holdings[sym] || 0;
-          return `<div class="item" style="flex-direction:column;align-items:stretch;gap:8px">
+  // ==================== TAB 4: MARKET & QUESTS ====================
+  else if(TAB === 'market'){
+    v.innerHTML = `<div class="tab-anim">
+      <div class="card">
+        <div class="row" style="margin-bottom:6px">
+          <h3 style="margin:0">📈 Живая биржа</h3>
+          <button class="pill acc" onclick="tickMarket();playSfx('pop');render()">🔄 Обновить курсы</button>
+        </div>
+        ${Object.entries(db.market).map(([sym, m]) => {
+          const qty = u.holdings[sym] || 0;
+          const up = m.ch >= 0;
+          return `<div class="item" style="flex-direction:column;align-items:stretch;gap:9px">
             <div class="row">
-              <div><b>${esc(m.name)}</b> <span class="tag">${sym}</span><div class="m">В портфеле: ${owned} шт.</div></div>
-              <div style="text-align:right"><b>${fmt(m.price)}</b><div class="${m.ch>=0?'pos':''}" style="font-size:12px">${m.ch>=0?'+':''}${m.ch}%</div></div>
+              <div>
+                <b>${esc(m.name)}</b> <span class="tag">${sym}</span>
+                <div class="m">У вас: <b>${qty} шт.</b> (${fmt(qty*m.price)})</div>
+              </div>
+              ${buildSpark(m.hist, up)}
+              <div style="text-align:right">
+                <b>${fmt(m.price)}</b>
+                <div class="${up?'pos':'neg'}" style="font-size:12px">${up?'+':''}${m.ch}%</div>
+              </div>
             </div>
             <div class="g2">
-              <button class="btn sm" onclick="trade('${sym}','buy')">Купить 1 шт.</button>
-              <button class="btn sec sm" onclick="trade('${sym}','sell')">Продать 1 шт.</button>
+              <button class="btn sm" onclick="tradeStock('${sym}',1)">Купить 1</button>
+              <button class="btn sec sm" ${qty<1?'disabled':''} onclick="tradeStock('${sym}',-1)">Продать 1</button>
             </div>
           </div>`;
         }).join('')}
       </div>
 
-      <div class="box">
-        <h3>⛏️ Космо-Майнер Пятоков</h3>
-        <div class="row">
-          <span class="m">Нажимай и добывай Пятоки в реальном времени</span>
-          <button class="btn sm" onclick="minePyatok()">⚡ +25 П</button>
+      <div class="card">
+        <h3>🏆 Достижения и награды</h3>
+        ${QUESTS.map(q => {
+          const claimed = u.claimedQuests.includes(q.id);
+          const done = q.check(u);
+          return `<div class="item">
+            <div class="row-start">
+              <div style="font-size:26px">${q.icon}</div>
+              <div>
+                <b>${esc(q.name)}</b>
+                <div class="m">${esc(q.desc)}</div>
+              </div>
+            </div>
+            ${claimed
+              ? `<span class="tag" style="color:var(--ok)">Получено ✅</span>`
+              : done
+                ? `<button class="btn ok sm" onclick="claimQuest('${q.id}')">+${fmt(q.reward)}</button>`
+                : `<span class="tag">+${fmt(q.reward)}</span>`
+            }
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }
+
+  // ==================== TAB 5: PROFILE ====================
+  else if(TAB === 'profile'){
+    v.innerHTML = `<div class="tab-anim">
+      <div class="card hero" style="text-align:center">
+        <div style="display:flex;justify-content:center;margin-bottom:10px">${renderAvatar(u, 'xl', true)}</div>
+        <h2 style="margin-bottom:4px">${esc(u.name)}</h2>
+        <div style="display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+          <span class="m">@${esc(u.login)}</span>
+          ${getTitleLabel(u)}
+        </div>
+        <div style="background:var(--surf2);border-radius:16px;padding:12px;border:1px solid var(--border)">
+          <div class="m">Ваш короткий ID для переводов и друзей:</div>
+          <div style="font-size:24px;font-weight:950;color:var(--acc);letter-spacing:1px;margin:4px 0">${esc(u.ptk_id)}</div>
+          <div class="g2" style="margin-top:8px">
+            <button class="btn sm" style="width:100%" onclick="copyStr('${esc(u.ptk_id)}','ID скопирован!')">📋 Копировать ID</button>
+            <button class="btn sec sm" style="width:100%" onclick="editNameModal()">✏️ Сменить имя</button>
+          </div>
         </div>
       </div>
 
-      <div class="box">
-        <h3>🛒 Космо-Маркет</h3>
-        <div class="g2">${SHOP_ITEMS.map(it => `
-          <div style="background:var(--surf2);padding:11px;border-radius:14px;text-align:center">
-            <div style="font-size:30px">${it.icon}</div>
-            <div style="font-size:12.5px;font-weight:700;margin:4px 0">${it.name}</div>
-            <div class="m" style="margin-bottom:7px">${fmt(it.price)}</div>
-            <button class="btn sm" style="width:100%" onclick="buyShop('${it.id}')">Купить</button>
+      <div class="card">
+        <h3>🎭 Сменить аватарку (36 штук)</h3>
+        <div class="av-grid">
+          ${AVATARS.map(a => `<button class="av-opt ${a===u.avatar?'on':''}" onclick="setAvatar('${a}')">${a}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🎨 Оформление и звук</h3>
+        <div class="row" style="margin-bottom:12px">
+          <span><b>Светлая / Тёмная тема</b></span>
+          <button class="pill acc" onclick="toggleMode()">${u.mode==='light'?'🌙 Тёмная':'☀️ Светлая'}</button>
+        </div>
+        <div class="row" style="margin-bottom:12px">
+          <span><b>Звуковые эффекты</b></span>
+          <button class="pill" onclick="SOUND_ON=!SOUND_ON;render();toast(SOUND_ON?'Звук включён':'Звук выключен')">${SOUND_ON?'🔊 Вкл':'🔇 Выкл'}</button>
+        </div>
+        <div class="m" style="margin-bottom:7px">Акцентный цвет:</div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <button class="pill ${u.accent==='piggy'?'acc':''}" onclick="setAccent('piggy')">🐷 Пигги</button>
+          <button class="pill ${u.accent==='gold'?'acc':''}" onclick="setAccent('gold')">🟡 Золото</button>
+          <button class="pill ${u.accent==='emerald'?'acc':''}" onclick="setAccent('emerald')">🟢 Изумруд</button>
+          <button class="pill ${u.accent==='crimson'?'acc':''}" onclick="setAccent('crimson')">🔴 Кармин</button>
+          <button class="pill ${u.accent==='cosmos'?'acc':''}" onclick="setAccent('cosmos')">🟣 Космос</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🌐 Онлайн-синхронизация</h3>
+        <div class="m" style="margin-bottom:10px">
+          Статус: ${CLOUD_URL
+            ? (CLOUD_CONNECTED ? '<b style="color:var(--ok)">🟢 Подключено к облаку (общий онлайн)</b>' : '<b style="color:var(--warn)">🟡 Подключение к облаку…</b>')
+            : '<b>💻 Локальный онлайн (все вкладки браузера)</b>'}
+        </div>
+        <button class="btn sec" onclick="openCloudModal()">⚙️ Подключить общий онлайн между устройствами</button>
+      </div>
+
+      <div class="card">
+        <h3>🔒 Безопасность и данные</h3>
+        <div class="row" style="margin-bottom:10px">
+          <span class="m">PIN-код входа: <b>${u.pin ? 'Установлен ✅' : 'Выключен'}</b></span>
+          <button class="btn sec sm" onclick="pinModal()">${u.pin?'Изменить':'Задать'}</button>
+        </div>
+        <div class="g2" style="margin-bottom:10px">
+          <button class="btn sec" onclick="exportBackup()">⬇ Скачать копию</button>
+          <button class="btn sec" onclick="$('impFile').click()">⬆ Загрузить</button>
+        </div>
+        <input id="impFile" type="file" accept="application/json" hidden onchange="importBackup(this)">
+        ${DEFER_INSTALL ? `<button class="btn" style="margin-bottom:10px" onclick="installPWA()">📲 Установить приложение</button>` : ''}
+        <button class="btn err" onclick="logout(true)">🚪 Выйти из аккаунта</button>
+      </div>
+    </div>`;
+  }
+}
+
+// ==================== ACTIONS ====================
+function copyStr(txt, msg){
+  navigator.clipboard?.writeText(txt).catch(()=>{});
+  toast(msg, 'pop');
+}
+
+function claimDaily(){
+  const u = me();
+  if((Date.now() - (u.lastDaily||0)) < 24*3600*1000) return toast('Вы уже забрали бонус сегодня', 'lose');
+  const amt = DAILY_REWARDS[u.streak % 7];
+  updateDB(u => {
+    u.balance += amt;
+    u.streak = (u.streak||0) + 1;
+    u.lastDaily = Date.now();
+    addTx(u, `Ежедневный бонус (День ${((u.streak-1)%7)+1})`, 'Бонус', amt);
+  });
+  floatDelta(amt); launchConfetti(55); toast(`+${fmt(amt)} зачислено!`, 'win');
+}
+
+function toggleCardFreeze(){
+  updateDB(u => {
+    u.card.frozen = !u.card.frozen;
+    toast(u.card.frozen ? '❄️ Карта заморожена (переводы заблокированы)' : '✅ Карта разморожена', 'pop');
+  });
+}
+
+function findRecipient(db, raw){
+  const q = raw.trim();
+  if(!q) return null;
+  const up = q.toUpperCase();
+  if(db.users[up]) return db.users[up];
+  if(/^\d{4}$/.test(q) && db.users['PTK-' + q]) return db.users['PTK-' + q];
+  const cleanLogin = q.toLowerCase().replace(/^@/,'');
+  const cleanCard = q.replace(/\s+/g,'');
+  return Object.values(db.users).find(u =>
+    u.login === cleanLogin || (u.card?.num && u.card.num.replace(/\s+/g,'') === cleanCard)
+  ) || null;
+}
+
+function doTransfer(){
+  const toRaw = $('trTo').value.trim();
+  const amt = Math.floor(Number($('trAmt').value));
+  const msg = $('trMsg').value.trim();
+  const cur = me();
+  if(cur.card.frozen) return toast('❄️ Ваша карта заморожена! Разморозьте её на главном экране.', 'lose');
+  if(!amt || amt <= 0) return toast('Введите корректную сумму', 'lose');
+  if(cur.balance < amt) return toast('Недостаточно Пяточков', 'lose');
+
+  const dbCheck = getDB();
+  const recCheck = findRecipient(dbCheck, toRaw);
+  if(!recCheck) return toast('Игрок не найден. Проверьте 4-значный ID, логин или карту.', 'lose');
+  if(recCheck.ptk_id === CUR_ID) return toast('Нельзя перевести самому себе', 'lose');
+
+  updateDB((u, db) => {
+    const rec = db.users[recCheck.ptk_id];
+    u.balance -= amt;
+    rec.balance += amt;
+    rec._updatedAt = Date.now();
+    u.stats.transfers = (u.stats.transfers||0) + 1;
+    addTx(u, `Перевод → ${rec.name}`, 'Переводы', -amt);
+    addTx(rec, `Перевод ← ${u.name}`, 'Переводы', amt);
+    pushNotif(rec, '💸', `${u.name} (${u.ptk_id}) перевёл вам ${fmt(amt)}${msg?`: «${msg}»`:''}`);
+    if(msg){
+      db.messages.push({id:Date.now()+Math.random(), from:u.ptk_id, to:rec.ptk_id, text:msg, amount:amt, ts:timeStr()});
+      rec.unreadChat = (rec.unreadChat||0) + 1;
+    }
+  });
+  floatDelta(-amt);
+  toast(`Переведено ${fmt(amt)} → ${recCheck.name}!`, 'coin');
+}
+
+function playRoulette(){
+  if(SPIN_BUSY) return;
+  const bet = Math.floor(Number($('rlBet').value));
+  const cur = me();
+  if(!bet || bet < 10) return toast('Минимальная ставка 10 П', 'lose');
+  if(cur.balance < bet) return toast('Недостаточно Пяточков', 'lose');
+  SPIN_BUSY = true;
+  const coin = $('coinEl'), btn = $('rlBtn');
+  if(coin) coin.classList.add('spinning');
+  if(btn) btn.disabled = true;
+  playSfx('click');
+
+  setTimeout(() => {
+    const win = Math.random() < 0.5;
+    SPIN_BUSY = false;
+    updateDB(u => {
+      u.stats.games = (u.stats.games||0) + 1;
+      if(win){ u.balance += bet; addTx(u, 'Победа в Копилке-Рулетке', 'Игры', bet); }
+      else { u.balance -= bet; addTx(u, 'Ставка в Копилке-Рулетке', 'Игры', -bet); }
+    });
+    if(win){ floatDelta(bet); launchConfetti(60); toast(`🎉 ПОБЕДА! Вы выиграли +${fmt(bet)}!`, 'win'); }
+    else { floatDelta(-bet); toast(`😢 Не повезло: -${fmt(bet)}`, 'lose'); }
+  }, 900);
+}
+
+// ==================== MINES MINI-GAME ====================
+function startMines(){
+  const bet = Math.floor(Number($('mnBet').value));
+  const bombs = Number($('mnBombs').value);
+  if(!bet || bet < 50) return toast('Минимальная ставка 50 П', 'lose');
+  if(me().balance < bet) return toast('Недостаточно Пяточков', 'lose');
+  const board = Array(25).fill(0);
+  let placed = 0;
+  while(placed < bombs){
+    const idx = Math.floor(Math.random()*25);
+    if(!board[idx]){ board[idx] = 1; placed++; }
+  }
+  MINES = {active:true, bet, bombs, board, revealed:[], mult:1};
+  updateDB(u => {
+    u.balance -= bet;
+    u.stats.games = (u.stats.games||0) + 1;
+    addTx(u, `Ставка в Космо-Мины (${bombs} мин)`, 'Игры', -bet);
+  });
+  playSfx('pop');
+}
+
+function tapMine(idx){
+  if(!MINES.active || MINES.revealed.includes(idx)) return;
+  if(MINES.board[idx] === 1){
+    MINES.active = false;
+    playSfx('lose');
+    toast(`💥 БУМ! Вы попали на мину (-${fmt(MINES.bet)})`);
+    render();
+  } else {
+    MINES.revealed.push(idx);
+    const leftSafe = 25 - MINES.bombs - (MINES.revealed.length - 1);
+    const leftTotal = 25 - (MINES.revealed.length - 1);
+    MINES.mult *= (leftTotal / leftSafe) * 0.96;
+    playSfx('coin');
+    if(MINES.revealed.length >= 25 - MINES.bombs){
+      cashoutMines();
+    } else {
+      render();
+    }
+  }
+}
+
+function cashoutMines(){
+  if(!MINES.active || !MINES.revealed.length) return;
+  const prize = Math.round(MINES.bet * MINES.mult);
+  MINES.active = false;
+  updateDB(u => {
+    u.balance += prize;
+    addTx(u, `Выигрыш в Космо-Минах (x${MINES.mult.toFixed(2)})`, 'Игры', prize);
+  });
+  floatDelta(prize); launchConfetti(55); toast(`💰 Забрали ${fmt(prize)}!`, 'win');
+}
+
+function piggyOp(dir){
+  const a = Math.floor(Number($('pgAmt').value));
+  if(!a || a <= 0) return toast('Введите сумму', 'lose');
+  const u = me();
+  if(dir > 0 && u.balance < a) return toast('Мало Пяточков на счёте', 'lose');
+  if(dir < 0 && u.piggy < a) return toast('В копилке меньше', 'lose');
+  updateDB(u => {
+    u.balance -= dir*a;
+    u.piggy += dir*a;
+    addTx(u, dir>0?'Пополнение копилки':'Снятие из копилки', 'Копилка', -dir*a);
+  });
+  toast(dir>0 ? `🐷 Отложено ${fmt(a)}` : `💸 Снято ${fmt(a)}`, 'coin');
+}
+
+// ==================== ANIMATED CASE OPENING ====================
+function pickWeighted(loot){
+  const sum = loot.reduce((s,x)=>s+x.w, 0);
+  let r = Math.random()*sum;
+  for(const item of loot){ r -= item.w; if(r <= 0) return item; }
+  return loot[0];
+}
+
+function openCasePreview(caseId){
+  const c = CASES.find(x => x.id === caseId);
+  if(!c) return;
+  playSfx('click');
+  openModal(`
+    <div style="text-align:center">
+      <div style="font-size:52px;animation:floatY 2.2s ease-in-out infinite">${c.icon}</div>
+      <h2 style="margin:6px 0 4px">${esc(c.name)}</h2>
+      <div class="m" style="margin-bottom:12px">Стоимость открытия: <b style="color:var(--acc)">${fmt(c.price)}</b></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px">
+        ${c.loot.map(it => `<div class="r-${it.rarity}" style="padding:8px 4px;border-radius:12px;border-width:1.5px;border-style:solid;font-size:11px">
+          <div style="font-size:24px">${it.icon}</div>
+          <div style="font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(it.name)}</div>
+          <div class="m" style="font-size:10px">${fmt(it.val)}</div>
+        </div>`).join('')}
+      </div>
+      <button class="btn" onclick="spinCase('${c.id}')">🎰 Открыть за ${fmt(c.price)}</button>
+    </div>
+  `);
+}
+
+function spinCase(caseId){
+  if(SPIN_BUSY) return;
+  const c = CASES.find(x => x.id === caseId);
+  if(!c) return;
+  if(me().balance < c.price) return toast('Недостаточно Пяточков!', 'lose');
+
+  SPIN_BUSY = true;
+  updateDB(u => {
+    u.balance -= c.price;
+    u.stats.cases = (u.stats.cases||0) + 1;
+    addTx(u, `Открытие: ${c.name}`, 'Кейсы', -c.price);
+  });
+
+  const winner = pickWeighted(c.loot);
+  const WIN_INDEX = 31;
+  const strip = Array.from({length:40}, (_,i) => i === WIN_INDEX ? winner : pickWeighted(c.loot));
+
+  openModal(`
+    <div style="text-align:center">
+      <h3 style="justify-content:center">${c.icon} Открываем ${esc(c.name)}…</h3>
+      <div class="reel-stage" id="reelStage">
+        <div class="reel-pointer"></div>
+        <div class="reel-track" id="reelTrack">
+          ${strip.map(it => `<div class="reel-card r-${it.rarity}">
+            <div style="font-size:32px">${it.icon}</div>
+            <div style="font-size:10.5px;font-weight:800;line-height:1.15">${esc(it.name)}</div>
           </div>`).join('')}
         </div>
       </div>
-
-      <div class="box">
-        <h3>💱 Конвертер валют</h3>
-        <div class="row" style="margin-bottom:8px">
-          <input id="convAmt" type="number" value="100" style="margin:0" oninput="calcConv()">
-          <select id="convCur" style="margin:0" onchange="calcConv()">${Object.keys(RATES).map(k=>`<option value="${k}">${k}</option>`).join('')}</select>
-        </div>
-        <div class="m" id="convRes">100 USD (Земля) = ${fmt(100 * RATES['USD (Земля)'])}</div>
-      </div>`;
-  }
-
-  else if (TAB === 'chat') {
-    if (!ACTIVE_FID && u.friends.length) ACTIVE_FID = u.friends[0];
-    const fr = db.users[ACTIVE_FID];
-    const msgs = fr ? db.messages.filter(m => (m.from===u.ptk_id && m.to===fr.ptk_id) || (m.from===fr.ptk_id && m.to===u.ptk_id)) : [];
-    v.innerHTML = `
-      <div class="box">
-        <h3>➕ Добавить друга по PTK-ID</h3>
-        <div class="row">
-          <input id="addFid" placeholder="PTK-XXXX-XXXX" style="margin:0">
-          <button class="btn sm" onclick="addFriend()">Добавить</button>
-        </div>
-        <div class="m" style="margin-top:8px">Тестовые ID: <a href="#" style="color:var(--acc)" onclick="event.preventDefault();$('addFid').value='PTK-0000-0002'">PTK-0000-0002</a>, <a href="#" style="color:var(--acc)" onclick="event.preventDefault();$('addFid').value='PTK-0000-0003'">PTK-0000-0003</a></div>
-      </div>
-
-      <div class="box">
-        <h3>💬 Ваши контакты</h3>
-        <div style="display:flex;gap:7px;overflow-x:auto;padding-bottom:6px">
-          ${u.friends.map(fid => {
-            const f = db.users[fid]; if (!f) return '';
-            return `<button class="pill ${ACTIVE_FID===fid?'acc':''}" onclick="ACTIVE_FID='${fid}';render()">${esc(f.avatar)} ${esc(f.name)}</button>`;
-          }).join('')}
-        </div>
-        ${fr ? `
-          <div class="m" style="margin-top:8px">Диалог с <b>${esc(fr.name)}</b> (${esc(fr.ptk_id)})</div>
-          <div class="chat-list" id="chatBox">
-            ${msgs.map(m => `<div class="msg ${m.from===u.ptk_id?'me':'th'}">
-              ${m.amount>0 ? `<div class="msg-amt">💸 ${fmt(m.amount)}</div>` : ''}
-              ${esc(m.text)}
-              <div style="font-size:10px;opacity:.65;margin-top:3px">${esc(m.ts)}</div>
-            </div>`).join('') || '<div class="m">Напишите первое сообщение или переведите Пятоки!</div>'}
-          </div>
-          <input id="cTxt" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')sendChat()">
-          <div class="row">
-            <input id="cAmt" type="number" placeholder="Перевод П (необяз.)" style="margin:0">
-            <button class="btn sm" onclick="sendChat()">Отправить</button>
-          </div>
-        ` : '<div class="m">Добавьте друга по ID выше</div>'}
-      </div>`;
-    const cb = $('chatBox');
-    if (cb) cb.scrollTop = cb.scrollHeight;
-  }
-
-  else if (TAB === 'profile') {
-    v.innerHTML = `
-      <div class="box" style="text-align:center">
-        <div style="font-size:52px">${esc(u.avatar)}</div>
-        <h2 style="margin:6px 0 2px">${esc(u.name)}</h2>
-        <div class="m">@${esc(u.login)}</div>
-        <div style="margin:14px 0;padding:12px;background:var(--surf2);border-radius:15px">
-          <div class="m">Ваш уникальный ID для друзей и переводов:</div>
-          <div style="font-size:21px;font-weight:900;color:var(--acc);margin:4px 0">${esc(u.ptk_id)}</div>
-          <button class="btn sm" onclick="copyText('${esc(u.ptk_id)}','ID скопирован!')">📋 Скопировать ID</button>
-        </div>
-      </div>
-
-      <div class="box">
-        <h3>🎨 Тема оформления</h3>
-        <div class="g2">
-          <button class="btn sec" onclick="setTheme('tbank')">🟡 Т-Банк Dark</button>
-          <button class="btn sec" onclick="setTheme('sber')">🟢 Сбер Изумруд</button>
-          <button class="btn sec" onclick="setTheme('alfa')">🔴 Альфа Кармин</button>
-          <button class="btn sec" onclick="setTheme('cosmos')">🟣 Космос Неон</button>
-        </div>
-      </div>
-
-      <div class="box">
-        <h3>🎒 Инвентарь покупок</h3>
-        ${u.inventory.length ? `<div style="display:flex;gap:7px;flex-wrap:wrap">${u.inventory.map(it=>`<span class="pill">${it}</span>`).join('')}</div>` : '<div class="m">Пока пусто — загляните в Космо-Маркет во вкладке «Купить»</div>'}
-      </div>
-
-      <div class="box">
-        <h3>💾 Данные и приложение</h3>
-        <div class="m" style="margin-bottom:10px">Аккаунты хранятся только в этом браузере. Сохраните копию, чтобы не потерять их.</div>
-        <div class="g2">
-          <button class="btn sec" onclick="exportData()">⬇ Сохранить копию</button>
-          <button class="btn sec" onclick="$('impFile').click()">⬆ Загрузить копию</button>
-        </div>
-        <input id="impFile" type="file" accept="application/json" hidden onchange="importData(this)">
-        ${DEFER ? '<button class="btn" style="margin-top:9px" onclick="installApp()">📲 Установить приложение</button>' : ''}
-      </div>
-
-      <div class="box">
-        <h3>🔒 Безопасность</h3>
-        <div class="row" style="margin-bottom:10px">
-          <span class="m">4-значный PIN-код: <b>${u.pin ? 'Установлен ✅' : 'Выключен'}</b></span>
-          <button class="btn sec sm" onclick="setPinModal()">${u.pin?'Изменить':'Задать PIN'}</button>
-        </div>
-        <button class="btn err" onclick="logout(true)">🚪 Выйти из аккаунта</button>
-      </div>`;
-  }
-}
-
-// ACTIONS
-function copyText(txt, okMsg) {
-  navigator.clipboard?.writeText(txt);
-  toast(okMsg);
-}
-function toggleFreeze(id) {
-  updateMe(u => { const c = u.cards.find(x => x.id === id); if (c) { c.frozen = !c.frozen; toast(c.frozen?'Карта заморожена':'Карта активна'); } });
-}
-function issueCardModal() {
-  openModal(`<h3>Выпуск новой 3D-карты</h3>
-    <input id="ncName" placeholder="Название (напр. Космо-Платинум)">
-    <select id="ncSys"><option>VISA</option><option>Mastercard</option><option>ПятокМир</option></select>
-    <select id="ncSt"><option value="c-cosmos">🟣 Космос Неон</option><option value="c-tbank">🟡 Т-Банк Black</option><option value="c-sber">🟢 Сбер Изумруд</option><option value="c-alfa">🔴 Альфа Кармин</option></select>
-    <button class="btn" onclick="issueCard()">Выпустить бесплатно</button>`);
-}
-function issueCard() {
-  const title = $('ncName').value.trim() || 'Космо-Карта';
-  const sys = $('ncSys').value, style = $('ncSt').value;
-  updateMe(u => {
-    u.cards.push({id:Date.now(), title, sys, style, num:genCard(sys==='VISA'?'4276':sys==='Mastercard'?'5469':'2200'), exp:'09/31', cvv:String(100+Math.floor(Math.random()*900)), frozen:false});
-  });
-  closeModal(); toast('Карта выпущена!');
-}
-function spinWheel() {
-  const win = [150,300,500,750,1200,2500][Math.floor(Math.random()*6)];
-  updateMe(u => { u.balance += win; addTx(u, 'Барабан суперкэшбэка', 'Бонус', win); });
-  toast(`🎉 Выпало +${fmt(win)}!`);
-}
-function claimCashback() {
-  if (me().cashback <= 0) return toast('Кэшбэк пока пуст');
-  const cb = me().cashback;
-  updateMe(u => { u.balance += u.cashback; addTx(u, 'Вывод кэшбэка', 'Бонус', u.cashback); u.cashback = 0; });
-  toast(`Выведено ${fmt(cb)}!`);
-}
-function piggyModal() {
-  openModal(`<h3>🐷 Инвесткопилка</h3><div class="m" style="margin-bottom:10px">Сейчас в копилке: <b>${fmt(me().piggy)}</b></div>
-    <input id="pgAmt" type="number" placeholder="Сумма П">
-    <div class="g2"><button class="btn" onclick="piggyOp(1)">Пополнить</button><button class="btn sec" onclick="piggyOp(-1)">Забрать</button></div>`);
-}
-function piggyOp(dir) {
-  const a = Number($('pgAmt').value);
-  if (a <= 0) return toast('Введите сумму');
-  updateMe(u => {
-    if (dir > 0) { if (u.balance < a) return toast('Мало Пятоков'); u.balance -= a; u.piggy += a; addTx(u,'В копилку','Копилка',-a); toast('Пополнено!'); }
-    else { if (u.piggy < a) return toast('В копилке меньше'); u.piggy -= a; u.balance += a; addTx(u,'Из копилки','Копилка',a); toast('Снято!'); }
-  });
-  closeModal();
-}
-function depositModal() {
-  openModal(`<h3>🏦 Открыть вклад</h3>
-    <select id="dpRate"><option value="18">Космо-Вклад — 18% годовых</option><option value="21">Орбитальный VIP — 21% годовых</option></select>
-    <input id="dpAmt" type="number" placeholder="Сумма от 500 П">
-    <button class="btn" onclick="openDeposit()">Открыть вклад</button>`);
-}
-function openDeposit() {
-  const a = Number($('dpAmt').value), r = Number($('dpRate').value);
-  if (a < 500 || me().balance < a) return toast('От 500 П в пределах баланса');
-  updateMe(u => { u.balance -= a; u.deposits.push({id:Date.now(), title:r===21?'Орбитальный VIP':'Космо-Вклад', amount:a, rate:r, ts:nowStr()}); addTx(u,`Вклад (${r}%)`,'Вклады',-a); });
-  closeModal(); toast(`Вклад на ${fmt(a)} открыт!`);
-}
-function closeDeposit(id) {
-  updateMe(u => {
-    const i = u.deposits.findIndex(d => d.id === id);
-    if (i > -1) { const d = u.deposits.splice(i,1)[0]; u.balance += d.amount; addTx(u,'Закрытие вклада','Вклады',d.amount); toast(`Возвращено ${fmt(d.amount)}`); }
-  });
-}
-function doTransfer() {
-  const to = $('trTo').value.trim().toUpperCase(), a = Number($('trAmt').value), com = $('trCom').value.trim();
-  if (a <= 0 || me().balance < a) return toast('Неверная сумма или недостаточно Пятоков');
-  updateMe((u, db) => {
-    if (to.startsWith('PLANET:')) {
-      const fee = Math.round(a*0.01*100)/100;
-      if (u.balance < a + fee) return toast(`С комиссией нужно ${fmt(a+fee)}`);
-      u.balance -= (a + fee); addTx(u, `Межпланетный (${to.slice(7)})`, 'Переводы', -(a+fee));
-      return toast(`Отправлено ${fmt(a)} (комиссия ${fmt(fee)})`);
-    }
-    const rec = db.users[to];
-    if (!rec || rec.ptk_id === u.ptk_id) return toast('Получатель с таким PTK-ID не найден');
-    u.balance -= a; rec.balance += a;
-    addTx(u, `Перевод ${rec.name}`, 'Переводы', -a);
-    if (!rec.bot) addTx(rec, `От ${u.name}`, 'Переводы', a);
-    if (com) db.messages.push({from:u.ptk_id, to:rec.ptk_id, text:com, amount:a, ts:nowStr()});
-    toast(`Переведено ${fmt(a)} → ${rec.name}`);
-  });
-}
-function qrModal() {
-  const id = me().ptk_id;
-  openModal(`<div style="text-align:center"><h3>📱 Ваш QR-код СБП</h3>
-    <div style="width:160px;height:160px;margin:14px auto;background:#fff;padding:12px;border-radius:16px;display:grid;grid-template-columns:repeat(7,1fr);gap:3px">
-      ${Array.from({length:49},(_,i)=>`<div style="background:${((i*7+id.charCodeAt(i%id.length))%3)?'#111':'#fff'};border-radius:2px"></div>`).join('')}
+      <div class="m">Удачи! Рулетка замедляется…</div>
     </div>
-    <div style="font-weight:900;font-size:18px;color:var(--acc)">${esc(id)}</div>
-    <div class="m" style="margin:6px 0 12px">Покажите код или скопируйте ID для мгновенного перевода</div>
-    <button class="btn" onclick="copyText('${esc(id)}','ID скопирован');closeModal()">Скопировать ID</button></div>`);
-}
-function paySrv(title, a) {
-  if (me().balance < a) return toast('Недостаточно Пятоков');
-  const cb = Math.round(a*0.05*100)/100;
-  updateMe(u => { u.balance -= a; u.cashback += cb; addTx(u, title, 'Покупки', -a); });
-  toast(`Оплачено ${fmt(a)} (+${fmt(cb)} кэшбэк)`);
-}
-function payTax(id) {
-  updateMe(u => {
-    const i = u.taxes.findIndex(t => t.id === id);
-    if (i < 0) return;
-    if (u.balance < u.taxes[i].amount) return toast('Недостаточно Пятоков');
-    const t = u.taxes.splice(i,1)[0]; u.balance -= t.amount; addTx(u, t.title, 'Налоги', -t.amount); toast('Налог оплачен!');
-  });
-}
-function takeLoan() {
-  const col = $('lnCol').value.trim() || 'Звездолёт', a = Number($('lnAmt').value);
-  const debt = me().loans.reduce((x, l) => x + l.amount, 0);
-  if (a <= 0 || debt + a > 100000) return toast(`Общий лимит залогов 100 000 П, доступно ${fmt(Math.max(0, 100000 - debt))}`);
-  updateMe(u => { u.balance += a; u.loans.push({id:Date.now(), col, amount:a}); addTx(u, `Залог: ${col}`, 'Залоги', a); });
-  toast(`Выдано ${fmt(a)} под залог «${col}»`);
-}
-function repayLoan(id) {
-  updateMe(u => {
-    const i = u.loans.findIndex(l => l.id === id);
-    if (i < 0) return;
-    if (u.balance < u.loans[i].amount) return toast('Недостаточно средств');
-    const l = u.loans.splice(i,1)[0]; u.balance -= l.amount; addTx(u, `Выкуп: ${l.col}`, 'Залоги', -l.amount); toast('Залог выкуплен!');
-  });
-}
-function tickMarket() {
-  Object.values(MARKET).forEach(m => {
-    const d = (Math.random()*0.072) - 0.034;
-    m.price = Math.max(10, Math.round(m.price * (1 + d) * 100) / 100);
-    m.ch = Math.round(d * 10000) / 100;
-  });
-}
-function trade(sym, act) {
-  const pr = MARKET[sym].price;
-  updateMe(u => {
-    if (act === 'buy') {
-      if (u.balance < pr) return toast(`Нужно ${fmt(pr)}`);
-      u.balance -= pr; u.holdings[sym] = (u.holdings[sym]||0) + 1; addTx(u, `Покупка ${sym}`, 'Инвестиции', -pr); toast(`Куплен ${sym}`);
-    } else {
-      if ((u.holdings[sym]||0) < 1) return toast('Нечего продавать');
-      u.balance += pr; u.holdings[sym] -= 1; addTx(u, `Продажа ${sym}`, 'Инвестиции', pr); toast(`Продан ${sym}`);
-    }
-  });
-}
-function minePyatok() { updateMe(u => { u.balance += 25; }); toast('+25 П добыто!'); }
-function buyShop(id) {
-  const it = SHOP_ITEMS.find(x => x.id === id);
-  if (me().balance < it.price) return toast('Недостаточно Пятоков');
-  updateMe(u => { u.balance -= it.price; u.inventory.push(`${it.icon} ${it.name}`); addTx(u, it.name, 'Космо-Маркет', -it.price); });
-  toast(`Куплено: ${it.icon} ${it.name}`);
-}
-function calcConv() {
-  const a = Number($('convAmt').value || 0), k = $('convCur').value;
-  $('convRes').textContent = `${a} ${k} = ${fmt(a * RATES[k])}`;
-}
-function addFriend() {
-  const pid = $('addFid').value.trim().toUpperCase();
-  updateMe((u, db) => {
-    const t = db.users[pid];
-    if (!t || pid === u.ptk_id) return toast('Пользователь с таким ID не найден');
-    if (!u.friends.includes(pid)) u.friends.push(pid);
-    if (!t.bot && !t.friends.includes(u.ptk_id)) t.friends.push(u.ptk_id);
-    ACTIVE_FID = pid;
-    toast(`Друг ${t.name} добавлен!`);
-  });
-}
-function sendChat() {
-  const txt = $('cTxt').value.trim(), amt = Number($('cAmt').value || 0);
-  if (!ACTIVE_FID || (!txt && amt <= 0)) return toast('Введите сообщение или сумму');
-  updateMe((u, db) => {
-    const fr = db.users[ACTIVE_FID];
-    if (!fr) return;
-    if (amt > 0) {
-      if (u.balance < amt) return toast('Недостаточно Пятоков');
-      u.balance -= amt; fr.balance += amt;
-      addTx(u, `Чат → ${fr.name}`, 'Переводы', -amt);
-      if (!fr.bot) addTx(fr, `Чат ← ${u.name}`, 'Переводы', amt);
-    }
-    db.messages.push({from:u.ptk_id, to:fr.ptk_id, text:txt || `Перевёл(а) ${fmt(amt)}`, amount:amt, ts:nowStr()});
-    if (fr.bot) {
-      const rep = amt > 0 ? `Спасибо за ${fmt(amt)}! Космос благодарит тебя 🚀` : ['Отличная связь с орбитой! 🛰️','Курс Пятока сегодня на высоте 📈','Попробуй открыть вклад под 21% и нажать «+1 Мес»!'][Math.floor(Math.random()*3)];
-      db.messages.push({from:fr.ptk_id, to:u.ptk_id, text:rep, amount:0, ts:nowStr()});
-    }
-  });
-}
-function setTheme(th) { updateMe(u => { u.theme = th; }); toast('Тема обновлена'); }
-function setPinModal() {
-  openModal(`<h3>🔒 Настройка PIN-кода</h3><input id="newPin" maxlength="4" inputmode="numeric" placeholder="Введите 4 цифры (или пусто для сброса)"><button class="btn" onclick="savePin()">Сохранить</button>`);
-}
-function savePin() {
-  const p = $('newPin').value.trim();
-  if (p && !/^\d{4}$/.test(p)) return toast('Нужно ровно 4 цифры');
-  updateMe(u => { u.pin = p; });
-  closeModal(); toast(p ? 'PIN-код установлен!' : 'PIN-код отключён');
-}
-function tickMonth() {
-  tickMarket();
-  updateMe(u => {
-    let inc = 0;
-    u.deposits.forEach(d => inc += Math.round(d.amount * d.rate / 1200 * 100)/100);
-    if (inc > 0) { u.balance += inc; addTx(u, 'Проценты по вкладам (+1 мес.)', 'Вклады', inc); }
-    u.loans.forEach(l => l.amount = Math.round(l.amount * 1.02 * 100)/100);
-    const tNames = ['Налог на гиперпрыжки','Сбор за космический мусор','Орбитальная страховка','Пошлина за звёздную пыль'];
-    u.taxes.push({id:Date.now(), title:tNames[Math.floor(Math.random()*tNames.length)], amount:250 + Math.floor(Math.random()*650)});
-    toast(`⏩ +1 месяц! Доход по вкладам: +${fmt(inc)}`);
+  `, true);
+
+  requestAnimationFrame(() => {
+    const stage = $('reelStage'), track = $('reelTrack');
+    if(!stage || !track) return;
+    const cardStep = 104; // 96px + 8px gap
+    const jitter = Math.floor((Math.random()-0.5)*56);
+    const targetX = -(WIN_INDEX * cardStep + 10 + 48 - stage.clientWidth/2 + jitter);
+    track.style.transition = 'transform 4.2s cubic-bezier(0.08, 0.86, 0.14, 1)';
+    track.style.transform = `translateX(${targetX}px)`;
+
+    // Звуковые тики при прокрутке
+    let ticks = 0;
+    const tickTimer = setInterval(() => {
+      ticks++;
+      if(ticks < 22) playSfx('tick');
+      else clearInterval(tickTimer);
+    }, 150);
+
+    setTimeout(() => {
+      clearInterval(tickTimer);
+      SPIN_BUSY = false;
+      const isBig = ['epic','legendary','mythic'].includes(winner.rarity);
+      playSfx(isBig ? 'win' : 'coin');
+      launchConfetti(isBig ? 100 : 45);
+
+      openModal(`
+        <div class="win-reveal">
+          <div class="sunburst"></div>
+          <div style="position:relative;z-index:2">
+            <span class="tag r-${winner.rarity}" style="border-width:1.5px;border-style:solid;color:var(--text);margin-bottom:8px">${RARITY_RU[winner.rarity]}</span>
+            <div style="font-size:66px;margin:6px 0;animation:floatY 2s ease-in-out infinite">${winner.icon}</div>
+            <h2 style="margin-bottom:4px">${esc(winner.name)}</h2>
+            <div style="font-size:18px;font-weight:900;color:var(--acc);margin-bottom:16px">Цена: ${fmt(winner.val)}</div>
+            <div class="g2">
+              <button class="btn" id="keepLootBtn">🎒 В инвентарь</button>
+              <button class="btn ok" id="sellLootBtn">💰 Продать +${fmt(winner.val)}</button>
+            </div>
+          </div>
+        </div>
+      `, true);
+
+      $('keepLootBtn').onclick = () => {
+        updateDB(u => { u.inventory.unshift({...winner, id:Date.now()}); });
+        closeModal(); toast(`Сохранено в инвентарь: ${winner.icon} ${winner.name}`, 'pop');
+      };
+      $('sellLootBtn').onclick = () => {
+        updateDB(u => { u.balance += winner.val; addTx(u, `Продажа: ${winner.name}`, 'Кейсы', winner.val); });
+        closeModal(); floatDelta(winner.val); toast(`Продано за +${fmt(winner.val)}!`, 'coin');
+      };
+    }, 4350);
   });
 }
 
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); DEFER = e; if (CUR_USER && TAB === 'profile') render(); });
-async function installApp() { if (!DEFER) return; DEFER.prompt(); await DEFER.userChoice; DEFER = null; render(); }
-function exportData() {
+// ==================== SHOP: FRAMES, SKINS, TITLES, INVENTORY ====================
+function buyFrame(id){
+  const f = FRAMES.find(x => x.id === id);
+  if(!f) return;
+  if(me().balance < f.price) return toast('Недостаточно Пяточков', 'lose');
+  updateDB(u => {
+    u.balance -= f.price;
+    if(!u.ownedFrames.includes(id)) u.ownedFrames.push(id);
+    u.frame = id;
+    addTx(u, `Рамка «${f.name}»`, 'Магазин', -f.price);
+  });
+  launchConfetti(50); toast(`✨ Рамка «${f.name}» куплена и надета!`, 'win');
+}
+function equipFrame(id){
+  updateDB(u => { u.frame = id; });
+  toast('✨ Рамка обновлена!', 'pop');
+}
+function buySkin(id){
+  const s = CARD_SKINS.find(x => x.id === id);
+  if(!s || me().balance < s.price) return toast('Недостаточно Пяточков', 'lose');
+  updateDB(u => {
+    u.balance -= s.price;
+    if(!u.ownedSkins.includes(id)) u.ownedSkins.push(id);
+    u.cardSkin = id;
+    addTx(u, `Скин карты «${s.name}»`, 'Магазин', -s.price);
+  });
+  launchConfetti(45); toast(`🎨 Скин «${s.name}» применён!`, 'win');
+}
+function equipSkin(id){ updateDB(u => { u.cardSkin = id; }); toast('🎨 Скин карты обновлён!', 'pop'); }
+
+function buyTitle(id){
+  const t = TITLES.find(x => x.id === id);
+  if(!t || me().balance < t.price) return toast('Недостаточно Пяточков', 'lose');
+  updateDB(u => {
+    u.balance -= t.price;
+    if(!u.ownedTitles.includes(id)) u.ownedTitles.push(id);
+    u.title = id;
+    addTx(u, `Титул «${t.name}»`, 'Магазин', -t.price);
+  });
+  launchConfetti(45); toast(`👑 Титул «${t.name}» куплен!`, 'win');
+}
+function equipTitle(id){ updateDB(u => { u.title = id; }); toast('👑 Титул обновлён!', 'pop'); }
+
+function sellInv(idx){
+  const item = me().inventory[idx];
+  if(!item) return;
+  updateDB(u => {
+    u.inventory.splice(idx, 1);
+    u.balance += item.val;
+    addTx(u, `Продажа: ${item.name}`, 'Инвентарь', item.val);
+  });
+  floatDelta(item.val); toast(`Продано за +${fmt(item.val)}`, 'coin');
+}
+
+function sellAllInv(){
+  const inv = me().inventory;
+  if(!inv.length) return;
+  const total = inv.reduce((s,x)=>s+x.val, 0);
+  updateDB(u => {
+    u.inventory = [];
+    u.balance += total;
+    addTx(u, `Продажа всего инвентаря`, 'Инвентарь', total);
+  });
+  floatDelta(total); toast(`Весь инвентарь продан за +${fmt(total)}!`, 'win');
+}
+
+function giftItemModal(idx){
+  const it = me().inventory[idx];
+  if(!it) return;
+  openModal(`
+    <div style="text-align:center">
+      <div style="font-size:48px">${it.icon}</div>
+      <h3>Подарить «${esc(it.name)}»</h3>
+      <div class="m" style="margin-bottom:10px">Введите ID (4 цифры) или логин реального игрока:</div>
+      <input id="giftTo" placeholder="Например: 4821 или @login">
+      <div class="g2">
+        <button class="btn sec" onclick="closeModal()">Отмена</button>
+        <button class="btn" onclick="sendGift(${idx})">🎁 Подарить</button>
+      </div>
+    </div>
+  `);
+}
+
+function sendGift(idx){
+  const recCheck = findRecipient(getDB(), $('giftTo').value);
+  if(!recCheck || recCheck.ptk_id === CUR_ID) return toast('Игрок не найден', 'lose');
+  const item = me().inventory[idx];
+  if(!item) return closeModal();
+  updateDB((u, db) => {
+    const rec = db.users[recCheck.ptk_id];
+    const [moved] = u.inventory.splice(idx, 1);
+    rec.inventory.unshift(moved);
+    rec._updatedAt = Date.now();
+    pushNotif(rec, '🎁', `${u.name} подарил вам ${moved.icon} ${moved.name}!`);
+  });
+  closeModal(); launchConfetti(40); toast(`🎁 Подарок отправлен игроку ${recCheck.name}!`, 'win');
+}
+
+// ==================== MARKET & QUESTS ====================
+function tickMarket(){
+  const db = getDB();
+  Object.values(db.market).forEach(m => {
+    const d = (Math.random()*0.09) - 0.043;
+    m.price = Math.max(25, Math.round(m.price*(1+d)));
+    m.ch = Math.round(d*1000)/10;
+    m.hist.push(m.price);
+    if(m.hist.length > 10) m.hist.shift();
+  });
+  saveDB(db, true);
+}
+
+function tradeStock(sym, dir){
+  const db = getDB(), price = db.market[sym]?.price;
+  if(!price) return;
+  const cur = me();
+  if(dir > 0 && cur.balance < price) return toast('Недостаточно Пяточков', 'lose');
+  if(dir < 0 && (cur.holdings[sym]||0) < 1) return toast('Нет акций для продажи', 'lose');
+  updateDB(u => {
+    u.balance -= dir*price;
+    u.holdings[sym] = (u.holdings[sym]||0) + dir;
+    addTx(u, `${dir>0?'Покупка':'Продажа'} ${sym}`, 'Биржа', -dir*price);
+  });
+  floatDelta(-dir*price); toast(dir>0 ? `📈 Куплена акция ${sym}` : `💰 Продана акция ${sym}`, 'coin');
+}
+
+function claimQuest(qid){
+  const q = QUESTS.find(x => x.id === qid);
+  if(!q || me().claimedQuests.includes(qid) || !q.check(me())) return;
+  updateDB(u => {
+    u.claimedQuests.push(qid);
+    u.balance += q.reward;
+    addTx(u, `Награда: ${q.name}`, 'Достижения', q.reward);
+  });
+  floatDelta(q.reward); launchConfetti(60); toast(`🏆 Награда +${fmt(q.reward)} получена!`, 'win');
+}
+
+// ==================== MODALS: PLAYER, QR, NOTIFS, CHAT, ONLINE, CLOUD ====================
+function openPlayerModal(pid){
+  const db = getDB(), p = db.users[pid];
+  if(!p) return;
+  playSfx('click');
+  const skinObj = CARD_SKINS.find(s => s.id === p.cardSkin) || CARD_SKINS[0];
+  const isMe = pid === CUR_ID;
+  openModal(`
+    <div style="text-align:center">
+      <div style="display:flex;justify-content:center;margin-bottom:8px">${renderAvatar(p, 'xl', true)}</div>
+      <h2 style="margin-bottom:4px">${esc(p.name)}</h2>
+      <div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+        <span class="tag">${esc(p.ptk_id)}</span>
+        <span class="tag">@${esc(p.login)}</span>
+        ${getTitleLabel(p)}
+      </div>
+      <div style="margin-bottom:12px">${lastSeenLabel(p)}</div>
+
+      <div class="g2" style="margin-bottom:12px">
+        <div style="background:var(--surf2);padding:10px;border-radius:14px">
+          <div class="m">Баланс</div>
+          <div style="font-size:17px;font-weight:900;color:var(--acc)">${fmt(p.balance + p.piggy)}</div>
+        </div>
+        <div style="background:var(--surf2);padding:10px;border-radius:14px">
+          <div class="m">Инвентарь</div>
+          <div style="font-size:17px;font-weight:900">🎒 ${p.inventory.length} шт.</div>
+        </div>
+      </div>
+
+      <div class="${skinObj.cls}" style="border-radius:16px;padding:14px;text-align:left;margin-bottom:14px;color:${skinObj.id==='gold'?'#1b1404':'#fff'}">
+        <div class="row"><b>PYATOK BANK 🐷</b><span style="font-size:11px;opacity:.8">${esc(skinObj.name)}</span></div>
+        <div style="font-weight:900;letter-spacing:1.5px;margin:12px 0 4px">•••• •••• •••• ${esc(p.card.num.slice(-4))}</div>
+        <div style="font-size:11px;opacity:.85">${esc(p.name.toUpperCase())}</div>
+      </div>
+
+      ${!isMe ? `
+        <div class="g2">
+          <button class="btn" onclick="closeModal();goTab('pay');setTimeout(()=>{if($('trTo'))$('trTo').value='${esc(p.ptk_id)}'},60)">💸 Перевести</button>
+          <button class="btn sec" onclick="CHAT_TAB='dm';ACTIVE_DM='${esc(p.ptk_id)}';openChatDrawer()">💬 Написать</button>
+        </div>
+      ` : `<button class="btn sec" onclick="closeModal()">Закрыть</button>`}
+    </div>
+  `);
+}
+
+function openOnlineModal(){
+  const db = getDB();
+  const list = Object.values(db.users).sort((a,b) => Number(isUserOnline(b)) - Number(isUserOnline(a)));
+  const onCount = list.filter(isUserOnline).length;
+  playSfx('click');
+  openModal(`
+    <h3>🟢 Игроки на сайте (${onCount} онлайн)</h3>
+    <div class="m" style="margin-bottom:10px">Показаны только реальные пользователи, которые зарегистрировались на сайте.</div>
+    ${list.map(p => `
+      <div class="item" style="cursor:pointer" onclick="openPlayerModal('${esc(p.ptk_id)}')">
+        <div class="row-start">
+          ${renderAvatar(p, 'sm', true)}
+          <div>
+            <b>${esc(p.name)}${p.ptk_id===CUR_ID?' (Вы)':''}</b>
+            <div style="font-size:11.5px">${esc(p.ptk_id)} · ${lastSeenLabel(p)}</div>
+          </div>
+        </div>
+        <b style="color:var(--acc)">${fmt(p.balance + p.piggy)}</b>
+      </div>`).join('')}
+  `);
+}
+
+function openQrModal(){
+  const u = me(), id = u.ptk_id;
+  playSfx('click');
+  openModal(`
+    <div style="text-align:center">
+      <h3>📱 QR-код для перевода</h3>
+      <div style="width:172px;height:172px;margin:14px auto;background:#fff;padding:12px;border-radius:18px;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;box-shadow:0 10px 26px rgba(0,0,0,.3)">
+        ${Array.from({length:49},(_,i)=>`<div style="background:${((i*11 + id.charCodeAt(i%id.length)*3)%3)?'#111827':'#fff'};border-radius:2px"></div>`).join('')}
+      </div>
+      <div style="font-size:22px;font-weight:950;color:var(--acc)">${esc(id)}</div>
+      <div class="m" style="margin:6px 0 14px">Карта: ${esc(u.card.num)}</div>
+      <div class="g2">
+        <button class="btn" onclick="copyStr('${esc(id)}','ID скопирован!');closeModal()">📋 Копировать ID</button>
+        <button class="btn sec" onclick="closeModal()">Закрыть</button>
+      </div>
+    </div>
+  `);
+}
+
+function openNotifDrawer(){
+  playSfx('click');
+  updateDB(u => { (u.notifs||[]).forEach(n => n.read = true); });
+  const list = me().notifs || [];
+  openModal(`
+    <div class="row" style="margin-bottom:8px">
+      <h3 style="margin:0">🔔 Уведомления</h3>
+      ${list.length ? `<button class="pill" onclick="updateDB(u=>{u.notifs=[]});openNotifDrawer()">Очистить</button>` : ''}
+    </div>
+    ${list.length ? list.map(n => `
+      <div class="item">
+        <div class="row-start">
+          <div style="font-size:22px">${esc(n.icon||'🔔')}</div>
+          <div><div style="font-size:13.5px">${esc(n.text)}</div><div class="m">${esc(n.ts)}</div></div>
+        </div>
+      </div>`).join('') : '<div class="m" style="text-align:center;padding:24px 0">Уведомлений пока нет</div>'}
+  `);
+}
+
+function openChatDrawer(){
+  playSfx('click');
+  if(me().unreadChat){ updateDB(u => { u.unreadChat = 0; }); }
+  const db = getDB(), u = db.users[CUR_ID];
+  const others = Object.values(db.users).filter(p => p.ptk_id !== CUR_ID);
+  if(CHAT_TAB === 'dm' && !ACTIVE_DM && others.length) ACTIVE_DM = others[0].ptk_id;
+  const dmPeer = ACTIVE_DM ? db.users[ACTIVE_DM] : null;
+
+  let bodyHtml = '';
+  if(CHAT_TAB === 'global'){
+    bodyHtml = `
+      <div class="chat-box" id="chatListEl">
+        ${db.globalChat.length ? db.globalChat.map(m => {
+          const sender = db.users[m.from];
+          const isMe = m.from === CUR_ID;
+          return `<div class="msg ${isMe?'me':'th'}">
+            ${!isMe ? `<div style="font-size:11px;font-weight:800;margin-bottom:2px;opacity:.85">${esc(sender?.avatar||'🐷')} ${esc(sender?.name||m.from)} ${isUserOnline(sender)?'🟢':''}</div>` : ''}
+            ${esc(m.text)}
+            <div style="font-size:10px;opacity:.65;margin-top:3px">${esc(m.ts)}</div>
+          </div>`;
+        }).join('') : '<div class="m" style="text-align:center;margin:auto">Общий чат реальных игроков пуст — напишите первым!</div>'}
+      </div>
+      <div class="row">
+        <input id="chatInp" placeholder="Сообщение в общий чат..." style="margin:0" onkeydown="if(event.key==='Enter')sendGlobalMsg()">
+        <button class="btn sm" onclick="sendGlobalMsg()">➤</button>
+      </div>`;
+  } else {
+    const msgs = dmPeer ? db.messages.filter(m => (m.from===CUR_ID && m.to===dmPeer.ptk_id) || (m.from===dmPeer.ptk_id && m.to===CUR_ID)) : [];
+    bodyHtml = others.length ? `
+      <div style="display:flex;gap:7px;overflow-x:auto;padding-bottom:8px">
+        ${others.map(p => `<button class="pill ${ACTIVE_DM===p.ptk_id?'acc':''}" onclick="ACTIVE_DM='${esc(p.ptk_id)}';openChatDrawer()">
+          ${isUserOnline(p)?'🟢':'⚫'} ${esc(p.avatar)} ${esc(p.name)}
+        </button>`).join('')}
+      </div>
+      ${dmPeer ? `
+        <div class="m">Диалог с <b>${esc(dmPeer.name)}</b> (${esc(dmPeer.ptk_id)}) · ${lastSeenLabel(dmPeer)}</div>
+        <div class="chat-box" id="chatListEl">
+          ${msgs.length ? msgs.map(m => `<div class="msg ${m.from===CUR_ID?'me':'th'}">
+            ${m.amount>0 ? `<div style="font-weight:900;margin-bottom:3px">💸 Перевод ${fmt(m.amount)}</div>` : ''}
+            ${esc(m.text)}
+            <div style="font-size:10px;opacity:.65;margin-top:3px">${esc(m.ts)}</div>
+          </div>`).join('') : '<div class="m" style="text-align:center;margin:auto">Начните общение!</div>'}
+        </div>
+        <input id="dmInp" placeholder="Написать сообщение..." onkeydown="if(event.key==='Enter')sendDmMsg()">
+        <div class="row">
+          <input id="dmAmt" type="number" min="1" placeholder="Прикрепить перевод П (необяз.)" style="margin:0">
+          <button class="btn sm" onclick="sendDmMsg()">Отправить</button>
+        </div>
+      ` : ''}
+    ` : '<div class="m" style="text-align:center;padding:20px 0">Пока нет других зарегистрированных игроков. Создайте второй аккаунт или подключите онлайн-сервер!</div>';
+  }
+
+  openModal(`
+    <h3>💬 Чат игроков</h3>
+    <div class="seg">
+      <button class="${CHAT_TAB==='global'?'on':''}" onclick="CHAT_TAB='global';openChatDrawer()">🌍 Общий чат</button>
+      <button class="${CHAT_TAB==='dm'?'on':''}" onclick="CHAT_TAB='dm';openChatDrawer()">✉️ Личные (${others.length})</button>
+    </div>
+    ${bodyHtml}
+  `);
+  const box = $('chatListEl');
+  if(box) box.scrollTop = box.scrollHeight;
+}
+
+function sendGlobalMsg(){
+  const txt = $('chatInp')?.value.trim();
+  if(!txt) return;
+  updateDB((u, db) => {
+    db.globalChat.push({id:Date.now()+Math.random(), from:u.ptk_id, text:txt, ts:timeStr()});
+    if(db.globalChat.length > 80) db.globalChat.shift();
+  });
+  playSfx('pop'); openChatDrawer();
+}
+
+function sendDmMsg(){
+  const txt = $('dmInp')?.value.trim();
+  const amt = Math.floor(Number($('dmAmt')?.value || 0));
+  if(!ACTIVE_DM || (!txt && amt <= 0)) return;
+  if(amt > 0 && me().balance < amt) return toast('Недостаточно Пяточков', 'lose');
+  if(amt > 0 && me().card.frozen) return toast('❄️ Карта заморожена', 'lose');
+  updateDB((u, db) => {
+    const rec = db.users[ACTIVE_DM];
+    if(!rec) return;
+    if(amt > 0){
+      u.balance -= amt; rec.balance += amt;
+      u.stats.transfers = (u.stats.transfers||0) + 1;
+      addTx(u, `Чат → ${rec.name}`, 'Переводы', -amt);
+      addTx(rec, `Чат ← ${u.name}`, 'Переводы', amt);
+      pushNotif(rec, '💸', `${u.name} отправил в чате ${fmt(amt)}`);
+    }
+    db.messages.push({id:Date.now()+Math.random(), from:u.ptk_id, to:rec.ptk_id, text:txt || `Перевёл(а) ${fmt(amt)}`, amount:amt, ts:timeStr()});
+    rec.unreadChat = (rec.unreadChat||0) + 1;
+    rec._updatedAt = Date.now();
+  });
+  playSfx(amt>0?'coin':'pop'); openChatDrawer();
+}
+
+// ==================== PROFILE SETTINGS ====================
+function setAvatar(a){ updateDB(u => { u.avatar = a; }); toast('Аватарка обновлена!', 'pop'); }
+function toggleMode(){ updateDB(u => { u.mode = u.mode==='light'?'dark':'light'; }); playSfx('click'); }
+function setAccent(a){ updateDB(u => { u.accent = a; }); playSfx('click'); }
+function editNameModal(){
+  openModal(`<h3>✏️ Изменить имя</h3>
+    <input id="newNm" value="${esc(me().name)}" maxlength="24" placeholder="Новое имя">
+    <button class="btn" onclick="const n=$('newNm').value.trim();if(n.length<2)return toast('От 2 символов');updateDB(u=>{u.name=n});closeModal();toast('Имя обновлено!','pop')">Сохранить</button>`);
+}
+function pinModal(){
+  openModal(`<h3>🔒 Настройка PIN-кода</h3>
+    <input id="newPin" maxlength="4" inputmode="numeric" placeholder="4 цифры (или пусто для отключения)">
+    <button class="btn" onclick="const p=$('newPin').value.trim();if(p && !/^\\d{4}$/.test(p))return toast('Нужно ровно 4 цифры','lose');updateDB(u=>{u.pin=p});closeModal();toast(p?'PIN установлен!':'PIN отключён','pop')">Сохранить</button>`);
+}
+
+function openCloudModal(){
+  const curUrl = getCloudUrl();
+  const shareUrl = curUrl ? `${location.origin}${location.pathname}?db=${encodeURIComponent(curUrl)}` : '';
+  openModal(`
+    <h3>🌐 Общий онлайн между устройствами</h3>
+    <div class="m" style="margin-bottom:10px">
+      Чтобы друзья с других телефонов/ПК видели ваш онлайн, топ богачей и чат в реальном времени на GitHub Pages, подключите бесплатную базу <b>Firebase Realtime Database</b> (создаётся за 1 минуту на console.firebase.google.com в тестовом режиме):
+    </div>
+    <input id="cloudInp" value="${esc(curUrl)}" placeholder="https://ваш-проект-default-rtdb.firebaseio.com">
+    <div class="g2" style="margin-bottom:10px">
+      <button class="btn" onclick="saveCloudUrl()">Подключить</button>
+      <button class="btn sec" onclick="clearCloudUrl()">Отключить</button>
+    </div>
+    ${shareUrl ? `
+      <div style="background:var(--surf2);padding:10px;border-radius:13px">
+        <div class="m" style="margin-bottom:6px">Ссылка-приглашение для друзей (подключит их автоматически):</div>
+        <button class="btn sec sm" style="width:100%" onclick="copyStr('${esc(shareUrl)}','Ссылка-приглашение скопирована!')">🔗 Скопировать ссылку для друзей</button>
+      </div>
+    ` : ''}
+  `);
+}
+
+async function saveCloudUrl(){
+  const raw = $('cloudInp').value.trim().replace(/\/+$/,'');
+  if(!raw.startsWith('https://')) return toast('URL должен начинаться с https://', 'lose');
+  localStorage.setItem(CLOUD_KEY, raw);
+  CLOUD_URL = raw;
+  closeModal();
+  toast('Подключение к облаку…', 'pop');
+  await cloudPullInitial();
+  toast(CLOUD_CONNECTED ? '🟢 Общий онлайн подключён!' : '⚠️ Не удалось подключиться — проверьте правила базы', CLOUD_CONNECTED?'win':'lose');
+  renderIfActive();
+}
+
+function clearCloudUrl(){
+  localStorage.removeItem(CLOUD_KEY);
+  CLOUD_URL = ''; CLOUD_CONNECTED = false;
+  if(SSE){ try{ SSE.close(); }catch{} SSE = null; }
+  closeModal(); toast('Облачный сервер отключён', 'click'); renderIfActive();
+}
+
+function exportBackup(){
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(getDB())], {type:'application/json'}));
   a.download = 'pyatok-bank-' + new Date().toISOString().slice(0,10) + '.json';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  toast('Копия сохранена');
+  toast('Резервная копия сохранена', 'pop');
 }
-function importData(inp) {
-  const f = inp.files[0];
-  if (!f) return;
+
+function importBackup(inp){
+  const f = inp.files[0]; if(!f) return;
   const r = new FileReader();
   r.onload = () => {
-    try {
+    try{
       const db = JSON.parse(r.result);
-      if (!db.users || !Array.isArray(db.messages)) throw 0;
-      if (!confirm('Заменить все данные на этом устройстве копией из файла?')) return;
-      saveDB(db); location.reload();
-    } catch { toast('Это не файл копии Банка Пяточков'); }
+      if(!db.users) throw 0;
+      saveDB(db, true);
+      location.reload();
+    }catch{ toast('Неверный файл копии', 'lose'); }
   };
   r.readAsText(f);
 }
 
-// Синхронизация между вкладками браузера в реальном времени
-window.addEventListener('storage', e => { if (e.key === DB_KEY && CUR_USER) render(); });
-setInterval(() => { $('clock').textContent = nowStr(); }, 10000);
-$('clock').textContent = nowStr();
+// ==================== CROSS-TAB REALTIME & BOOT ====================
+window.addEventListener('storage', e => { if(e.key === DB_KEY) renderIfActive(); });
+if(BC) BC.onmessage = () => renderIfActive();
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); DEFER_INSTALL = e; if(CUR_ID && TAB==='profile') render(); });
+async function installPWA(){ if(!DEFER_INSTALL) return; DEFER_INSTALL.prompt(); await DEFER_INSTALL.userChoice; DEFER_INSTALL = null; render(); }
 
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
 
-// Автозапуск
-const savedSes = localStorage.getItem(SES_KEY);
-if (savedSes && getDB().users[savedSes]) openSession(savedSes, true);
-else renderSavedAccounts();
+// Автообновление курсов биржи раз в 45 секунд
+setInterval(() => { if(CUR_ID){ tickMarket(); if(TAB==='market') render(); } }, 45000);
+
+// Инициализация
+CLOUD_URL = getCloudUrl();
+if(CLOUD_URL) cloudPullInitial();
+renderRegAvatars();
+const savedId = localStorage.getItem(SES_KEY);
+if(savedId && getDB().users[savedId]) openSession(savedId, true);
+else renderSavedAccs();
 </script>
 </body>
 </html>
